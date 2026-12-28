@@ -10,7 +10,7 @@
                 <h2 id="toc-heading" class="text-sm font-semibold">On this page</h2>
                 <ul class="mt-2 text-sm">
                     @foreach ($sections as $id => $heading)
-                        <li><a href="#{{ $id }}" class="inline-block py-1 hover:text-accent">{{ $heading }}</a></li>
+                        <li><a href="#{{ $id }}" class="inline-block py-1 pointer-coarse:py-2 hover:text-accent">{{ $heading }}</a></li>
                     @endforeach
                 </ul>
             </nav>

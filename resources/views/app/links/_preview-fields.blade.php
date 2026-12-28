@@ -104,7 +104,7 @@
                             <p class="field-error" role="alert" x-show="errors[`questions.${i}.question`]" x-text="errors[`questions.${i}.question`]"></p>
                             <textarea :name="`questions[${i}][answer]`" x-model="row.answer" :aria-label="`Answer ${i + 1}`" maxlength="1000" rows="2" placeholder="Answer" class="field !min-h-20"></textarea>
                             <p class="field-error" role="alert" x-show="errors[`questions.${i}.answer`]" x-text="errors[`questions.${i}.answer`]"></p>
-                            <button type="button" @click="rows.splice(i, 1); errors = {}" class="text-sm font-medium text-danger hover:underline">Remove</button>
+                            <button type="button" @click="rows.splice(i, 1); errors = {}" class="-mb-2 py-2 text-sm font-medium text-danger hover:underline">Remove</button>
                         </div>
                     </template>
                 </div>

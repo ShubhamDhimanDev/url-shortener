@@ -20,7 +20,7 @@
     <x-app.impersonation-banner />
     {{-- The images stick out of the card, so this clips them at the edge of the screen. --}}
     <div class="overflow-hidden">
-    <main class="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
+    <main class="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center px-4 py-10">
         <a href="{{ route('home') }}" class="mb-7 self-center rounded-xl"><x-ui.logo /></a>
 
         <div class="relative">

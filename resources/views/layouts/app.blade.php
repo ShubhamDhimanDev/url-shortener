@@ -16,7 +16,7 @@
         {{-- Sidebar: a fixed column on wide screens, a drawer below that --}}
         <div class="fixed inset-0 z-30 bg-ink/30 backdrop-blur-sm lg:hidden" x-show="menu" x-cloak x-transition.opacity x-on:click="menu = false"></div>
         <aside id="menu"
-               class="glass fixed inset-y-3 left-3 z-40 flex w-68 flex-col p-4 transition-[transform,visibility] duration-200 max-lg:invisible max-lg:-translate-x-[110%] max-lg:!bg-[#f4f4fb] lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:shrink-0"
+               class="glass short:overflow-y-auto fixed inset-y-3 left-3 z-40 flex w-68 flex-col p-4 transition-[transform,visibility] duration-200 max-lg:invisible max-lg:-translate-x-[110%] max-lg:!bg-[#f4f4fb] lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:shrink-0"
                x-bind:class="{ 'max-lg:invisible max-lg:-translate-x-[110%]': ! menu }">
             <div class="flex items-center gap-3 px-2 pb-5 pt-1">
                 <a href="{{ route('app.dashboard') }}" class="flex min-w-0 flex-1 items-center gap-3">
@@ -40,7 +40,7 @@
                 </form>
             @endif
 
-            <nav class="flex-1 space-y-1 overflow-y-auto px-1 pb-4" aria-label="Main">
+            <nav class="flex-1 space-y-1 overflow-y-auto short:flex-none short:overflow-visible px-1 pb-4" aria-label="Main">
                 <x-app-nav-link :href="route('app.dashboard')" icon="grid_view" :active="request()->routeIs('app.dashboard')">Dashboard</x-app-nav-link>
                 <x-app-nav-link :href="route('app.links.index')" icon="link" :active="request()->routeIs('app.links.*', 'app.analytics.*', 'app.qrcodes.*')">My links</x-app-nav-link>
                 <x-app-nav-link :href="route('app.domains.index')" icon="language" :active="request()->routeIs('app.domains.*')">Domains</x-app-nav-link>
@@ -69,11 +69,11 @@
         </aside>
 
         <div class="min-w-0 flex-1">
-            <header class="glass-float sticky top-3 z-20 mb-5 flex items-center gap-3 px-4 py-3 sm:top-5 sm:px-6">
+            <header class="glass-float sticky top-3 z-20 mb-5 flex items-center gap-2.5 px-3 py-3 sm:top-5 sm:gap-3 sm:px-6">
                 <x-app.icon-button icon="menu" label="Open menu" class="lg:hidden" aria-controls="menu" x-bind:aria-expanded="menu" x-on:click="menu = true" />
                 <h1 class="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight text-ink sm:text-xl">@yield('page-title', 'Dashboard')</h1>
                 @unless(request()->routeIs('app.links.create'))
-                    <x-app.button :href="route('app.links.create')" size="sm" icon="add">New link</x-app.button>
+                    <x-app.button :href="route('app.links.create')" size="sm" icon="add" class="max-sm:px-3.5"><span>New<span class="max-[22rem]:sr-only"> link</span></span></x-app.button>
                 @endunless
             </header>
 

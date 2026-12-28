@@ -14,9 +14,9 @@
         <button type="submit" class="btn btn-dark w-full">Send the email again</button>
     </form>
 
-    <details class="mt-5 text-sm" @if ($errors->any()) open @endif>
-        <summary class="cursor-pointer font-medium text-ink">Is the address wrong?</summary>
-        <form method="POST" action="{{ route('verification.change-email') }}" class="mt-4 space-y-4">
+    <details class="mt-3 text-sm" @if ($errors->any()) open @endif>
+        <summary class="cursor-pointer py-2 font-medium text-ink">Is the address wrong?</summary>
+        <form method="POST" action="{{ route('verification.change-email') }}" class="mt-2 space-y-4">
             @csrf
             @method('PUT')
             <x-ui.field name="email" type="email" label="Correct email address" :value="auth()->user()->email" required autocomplete="email" />

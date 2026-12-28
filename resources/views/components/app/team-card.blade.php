@@ -1,12 +1,12 @@
 @props(['team', 'meta'])
 
 <article class="glass glass-link flex flex-col gap-5 p-5 sm:p-6">
-    <div class="flex items-start gap-4">
+    <div class="flex flex-wrap items-start gap-x-4 gap-y-3">
         <x-app.team-avatar :team="$team" />
-        <div class="min-w-0 flex-1">
-            <h3 class="truncate text-base font-semibold text-ink">{{ $team->name }}</h3>
-            @if($team->description)<p class="truncate text-sm text-muted">{{ $team->description }}</p>@endif
-            <p class="mt-1 text-sm text-muted">{{ $meta }}</p>
+        <div class="min-w-0 flex-1 basis-40">
+            <h3 class="text-base wrap-anywhere font-semibold text-ink">{{ $team->name }}</h3>
+            @if($team->description)<p class="line-clamp-2 text-sm text-muted">{{ $team->description }}</p>@endif
+            <p class="mt-1 text-sm wrap-anywhere text-muted">{{ $meta }}</p>
         </div>
         @if(session('active_team_id') == $team->id)<x-app.badge tone="green" icon="check">Working here</x-app.badge>@endif
     </div>

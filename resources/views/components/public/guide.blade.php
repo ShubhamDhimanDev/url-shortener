@@ -37,7 +37,7 @@
                 <ul class="mt-2 text-sm">
                     @foreach (\App\Support\PublicPages::guides() as $route => [$name])
                         @unless (request()->routeIs($route))
-                            <li><a href="{{ route($route) }}" class="inline-block py-1 hover:text-accent">{{ $name }}</a></li>
+                            <li><a href="{{ route($route) }}" class="inline-block py-1 pointer-coarse:py-2 hover:text-accent">{{ $name }}</a></li>
                         @endunless
                     @endforeach
                 </ul>
