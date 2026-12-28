@@ -86,26 +86,28 @@ class RedirectController extends Controller
 
         $this->dispatchClickJob($request, $link);
 
-        return $this->buildRedirectResponse($link, 302);
+        return $this->buildRedirectResponse($link);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Helpers
     // ─────────────────────────────────────────────────────────────────────────
 
-    private function buildRedirectResponse(Link $link, int $statusCode = 301): \Symfony\Component\HttpFoundation\Response
+    private function buildRedirectResponse(Link $link): \Symfony\Component\HttpFoundation\Response
     {
         $destination = $this->appendUtmParams($link);
 
         // If the link has meta pixel or Google tag enabled (and plan supports it),
         // we render a tiny HTML interstitial that fires the trackers before
-        // performing a JS redirect — this avoids losing the pixel fire on 301.
+        // performing a JS redirect — a plain redirect would leave before they load.
         if ($link->meta_pixel_id || $link->google_tag_id) {
             return response($this->buildTrackingHtml($link, $destination), 200)
                 ->header('Content-Type', 'text/html');
         }
 
-        return redirect()->away($destination, $statusCode);
+        // Temporary (302) and not permanent: browsers remember a 301, so repeat clicks would
+        // skip us, go uncounted, and miss later changes to the link.
+        return redirect()->away($destination, 302);
     }
 
     private function appendUtmParams(Link $link): string
