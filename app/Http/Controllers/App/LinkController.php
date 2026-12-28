@@ -50,9 +50,9 @@ class LinkController extends Controller
 
         // Filter by status
         if ($request->input('status') === 'active') {
-            $query->where('is_active', true);
+            $query->active()->notExpired();
         } elseif ($request->input('status') === 'inactive') {
-            $query->where('is_active', false);
+            $query->where(fn ($q) => $q->where('is_active', false)->orWhere('expires_at', '<=', now()));
         }
 
         // Filter by tag

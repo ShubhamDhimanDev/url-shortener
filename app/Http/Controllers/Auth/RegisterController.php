@@ -45,6 +45,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('app.dashboard');
+        // Someone who came from a team invitation goes back to it.
+        return redirect()->intended(route('app.dashboard'));
     }
 }

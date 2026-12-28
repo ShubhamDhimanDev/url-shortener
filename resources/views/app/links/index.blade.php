@@ -15,7 +15,7 @@
             <select name="status" id="status" class="field">
                 <option value="">All</option>
                 <option value="active" @selected(request('status') === 'active')>Active</option>
-                <option value="inactive" @selected(request('status') === 'inactive')>Inactive</option>
+                <option value="inactive" @selected(request('status') === 'inactive')>Inactive or expired</option>
             </select>
         </div>
         @if($tags->isNotEmpty())

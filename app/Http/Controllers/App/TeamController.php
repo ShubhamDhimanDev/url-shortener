@@ -78,7 +78,9 @@ class TeamController extends Controller
 
         $members = $team->members()->with('user')->get();
 
-        return view('app.teams.settings', compact('team', 'members'));
+        $invitations = $team->invitations()->latest()->get();
+
+        return view('app.teams.settings', compact('team', 'members', 'invitations'));
     }
 
     public function update(StoreTeamRequest $request, string $ulid): RedirectResponse
@@ -98,9 +100,23 @@ class TeamController extends Controller
         $team = Team::where('ulid', $ulid)->firstOrFail();
         $this->authorize('update', $team);
 
-        $this->inviteMember->execute($team, $request->input('email'), $request->input('role', 'member'));
+        try {
+            $this->inviteMember->execute($team, $request->input('email'), $request->input('role') ?? 'member');
+        } catch (\InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['email' => $e->getMessage()]);
+        }
 
-        return back()->with('success', 'Invitation sent!');
+        return back()->with('success', 'Invitation sent! They join when they accept it.');
+    }
+
+    public function cancelInvitation(string $ulid, int $id): RedirectResponse
+    {
+        $team = Team::where('ulid', $ulid)->firstOrFail();
+        $this->authorize('update', $team);
+
+        $team->invitations()->findOrFail($id)->delete();
+
+        return back()->with('success', 'Invitation cancelled.');
     }
 
     // ─── Remove member ────────────────────────────────────────────────────────

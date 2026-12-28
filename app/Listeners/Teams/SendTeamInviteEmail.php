@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Notification;
  * Sends a team invitation email when a member is invited to a team.
  *
  * Handles both existing users and brand-new invitees via anonymous notifiables.
- * The signed URL (valid 48 hours) is embedded in the notification.
+ * The accept link (valid 48 hours) is embedded in the notification.
  */
 class SendTeamInviteEmail implements ShouldQueue
 {
@@ -25,7 +25,7 @@ class SendTeamInviteEmail implements ShouldQueue
         $notification = new TeamInviteNotification(
             team:         $event->team,
             role:         $event->role,
-            inviteeEmail: $event->email,
+            acceptUrl:    $event->acceptUrl,
         );
 
         // Check if the invitee already has an account so we also store a DB notification.

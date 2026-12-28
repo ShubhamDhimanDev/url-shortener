@@ -33,7 +33,7 @@
 
         <x-ui.field name="name" label="Full name" required maxlength="100" autofocus autocomplete="name" />
 
-        <x-ui.field name="email" type="email" label="Email address" required autocomplete="email" />
+        <x-ui.field name="email" type="email" label="Email address" :value="is_string(request('email')) ? request('email') : null" required autocomplete="email" />
 
         <x-ui.field name="password" type="password" label="Password" hint="At least 8 characters." required autocomplete="new-password" />
 
