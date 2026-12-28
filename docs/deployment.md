@@ -28,19 +28,19 @@ ssh-keygen -t ed25519 -N '' -C github-deploy -f /root/github-deploy
 v-add-user-ssh-key powerhouse "$(cat /root/github-deploy.pub)"
 
 cat /root/github-deploy                       # secret VPS_SSH_KEY
-ssh-keyscan -t ed25519 url.insanedev.in       # secret VPS_KNOWN_HOSTS
+ssh-keyscan -t ed25519 195.35.23.210          # secret VPS_KNOWN_HOSTS
 ```
 
-If SSH uses another port, add `-p <port>` to `ssh-keyscan`.
+`VPS_KNOWN_HOSTS` must be scanned with the same address as `VPS_HOST`, the server's IP and not the domain. If SSH uses another port, add `-p <port>` to `ssh-keyscan`.
 
 In GitHub, open **Settings > Secrets and variables > Actions** and add the two outputs as repository secrets named `VPS_SSH_KEY` (the whole key, including the BEGIN and END lines) and `VPS_KNOWN_HOSTS`. Then delete the key from the VPS with `rm /root/github-deploy`.
 
-These optional repository **variables** override the defaults:
+These are optional and override the defaults. Each can be a repository secret or variable:
 
-| Variable | Default |
+| Name | Default |
 | --- | --- |
 | `VPS_USER` | `powerhouse` |
-| `VPS_HOST` | `url.insanedev.in` |
+| `VPS_HOST` | `195.35.23.210` |
 | `VPS_PORT` | `22` |
 
 The PHP version is not a setting. Each deploy uses the version that `php` runs on the VPS, which must be 8.2 or newer (check with `php -v`).

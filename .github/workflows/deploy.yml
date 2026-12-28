@@ -15,9 +15,9 @@ concurrency:
 
 env:
   DOMAIN: url.insanedev.in
-  SSH_USER: ${{ vars.VPS_USER || 'powerhouse' }}
-  SSH_HOST: ${{ vars.VPS_HOST || 'url.insanedev.in' }}
-  SSH_PORT: ${{ vars.VPS_PORT || '22' }}
+  SSH_USER: ${{ secrets.VPS_USER || vars.VPS_USER || 'powerhouse' }}
+  SSH_HOST: ${{ secrets.VPS_HOST || vars.VPS_HOST || '195.35.23.210' }}
+  SSH_PORT: ${{ secrets.VPS_PORT || vars.VPS_PORT || '22' }}
 
 jobs:
   deploy:
