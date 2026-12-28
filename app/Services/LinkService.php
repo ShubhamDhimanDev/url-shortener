@@ -44,7 +44,7 @@ class LinkService
         }
 
         if ($this->spam->isBlocklistedDestination($url)) {
-            throw new \InvalidArgumentException('Links to this website are not allowed because it may be harmful. If you think this is a mistake, contact us.');
+            throw new \InvalidArgumentException('Links to this website are not allowed because it may be harmful.');
         }
     }
 

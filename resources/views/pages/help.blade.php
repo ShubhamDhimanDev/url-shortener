@@ -100,6 +100,7 @@
                 <ul>
                     <li><strong>"Page not found":</strong> the slug is misspelled or the link was deleted. Check capital letters too.</li>
                     <li><strong>"This link is no longer available":</strong> the owner paused the link, or it reached its expiry date.</li>
+                    <li><strong>"We blocked this link":</strong> the link or its website was marked as harmful. If it is your link and this is a mistake, open <strong>Support</strong> in your account and ask us to check it.</li>
                     <li><strong>It asks for a password:</strong> only the person who sent you the link can give it to you.</li>
                 </ul>
                 <p>If a short link led you to something harmful, please <a href="{{ route('contact', ['topic' => 'abuse']) }}">report it</a>.</p>

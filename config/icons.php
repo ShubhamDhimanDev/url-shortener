@@ -69,6 +69,7 @@ return [
     'settings',
     'shield',
     'smart_toy',
+    'support_agent',
     'swap_horiz',
     'trending_down',
     'trending_up',
