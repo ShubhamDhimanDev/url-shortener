@@ -1,230 +1,120 @@
 @extends('layouts.app')
-@section('title', 'Create Link')
-@section('page-title', 'Create New Link')
+@section('title', 'Create link')
+@section('page-title', 'Create a link')
 
 @section('content')
 <div class="max-w-3xl">
-    <form method="POST" action="{{ route('app.links.store') }}" class="space-y-4">
+    @php $features = \App\Services\FeatureService::for($team ?? auth()->user()); @endphp
+
+    <form method="POST" action="{{ route('app.links.store') }}" class="space-y-5">
         @csrf
 
-        {{-- Destination URL --}}
-        <div class="glass-card rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
-                <span class="material-symbols-outlined !text-base text-primary">link</span>
-                Destination URL
-            </h3>
-
-            <div>
-                <label for="destination_url" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                    Long URL <span class="text-red-500">*</span>
-                </label>
-                <input type="url" name="destination_url" id="destination_url"
-                       value="{{ old('destination_url') }}"
-                       placeholder="https://example.com/your-long-url"
-                       class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border @error('destination_url') border-red-400 @else border-slate-200 dark:border-border-dark @enderror rounded-lg focus:outline-none focus:ring-1 focus:ring-primary transition" />
-                @error('destination_url')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                @enderror
+        <x-app.card title="Destination" icon="link">
+            <div class="space-y-4">
+                <x-app.field label="Long URL" name="destination_url" required>
+                    <input type="url" name="destination_url" id="destination_url" value="{{ old('destination_url') }}" placeholder="https://example.com/your-long-url" required class="field">
+                </x-app.field>
+                <x-app.field label="Title" name="title" hint="Only you see this. It helps you find the link later.">
+                    <input type="text" name="title" id="title" value="{{ old('title') }}" class="field">
+                </x-app.field>
             </div>
+        </x-app.card>
 
-            <div class="mt-4">
-                <label for="title" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Title (optional)</label>
-                <input type="text" name="title" id="title"
-                       value="{{ old('title') }}"
-                       placeholder="My awesome link"
-                       class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary transition" />
-            </div>
-        </div>
-
-        {{-- Short URL customisation --}}
-        <div class="glass-card rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
-                <span class="material-symbols-outlined !text-base text-primary">tune</span>
-                Short URL
-            </h3>
-
-            <div class="flex gap-3 items-end">
-                {{-- Domain --}}
+        <x-app.card title="Short link" icon="tune">
+            <div class="grid gap-4 sm:grid-cols-2">
                 @if($domains->isNotEmpty())
-                <div class="shrink-0">
-                    <label for="domain_id" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Domain</label>
-                    <select name="domain_id" id="domain_id"
-                            class="text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary">
-                        <option value="">Default domain</option>
-                        @foreach($domains as $domain)
-                            <option value="{{ $domain->id }}" {{ old('domain_id') == $domain->id ? 'selected' : '' }}>
-                                {{ $domain->domain }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                    <x-app.field label="Domain" name="domain_id">
+                        <select name="domain_id" id="domain_id" class="field">
+                            <option value="">{{ request()->getHost() }}</option>
+                            @foreach($domains as $domain)
+                                <option value="{{ $domain->id }}" @selected(old('domain_id') == $domain->id)>{{ $domain->domain }}</option>
+                            @endforeach
+                        </select>
+                    </x-app.field>
                 @endif
-
-                {{-- Custom slug --}}
-                <div class="flex-1">
-                    <label for="short_code" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Custom Slug (optional)</label>
-                    <div class="flex items-center">
-                        <span class="text-sm text-slate-400 bg-slate-100 dark:bg-slate-800 border border-r-0 border-slate-200 dark:border-border-dark px-3 py-2.5 rounded-l-lg">/</span>
-                        <input type="text" name="short_code" id="short_code"
-                               value="{{ old('short_code') }}"
-                               placeholder="my-slug"
-                               class="flex-1 px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border @error('short_code') border-red-400 @else border-slate-200 dark:border-border-dark @enderror rounded-r-lg focus:outline-none focus:ring-1 focus:ring-primary transition" />
-                    </div>
-                    @error('short_code')
-                        <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                    @enderror
-                    <p class="text-[10px] text-slate-400 mt-1">Leave blank to auto-generate. Only letters, numbers, hyphens and underscores.</p>
-                </div>
+                <x-app.field label="Custom slug" name="short_code" hint="Leave blank to get one automatically. Letters, numbers, hyphens and underscores.">
+                    <input type="text" name="short_code" id="short_code" value="{{ old('short_code') }}" placeholder="my-slug" class="field">
+                </x-app.field>
             </div>
-        </div>
+        </x-app.card>
 
-        {{-- Tags --}}
         @if($tags->isNotEmpty())
-        <div class="glass-card rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
-                <span class="material-symbols-outlined !text-base text-primary">label</span>
-                Tags
-            </h3>
-            <div class="flex flex-wrap gap-2">
-                @foreach($tags as $tag)
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="tag_ids[]" value="{{ $tag->id }}"
-                               {{ in_array($tag->id, old('tag_ids', [])) ? 'checked' : '' }}
-                               class="rounded border-slate-300 text-primary focus:ring-primary">
-                        <span class="text-sm px-2 py-0.5 rounded-full"
-                              style="background-color: {{ $tag->color }}22; color: {{ $tag->color }};">
-                            {{ $tag->name }}
-                        </span>
-                    </label>
-                @endforeach
-            </div>
-        </div>
+            <x-app.card title="Tags" icon="label">
+                {{-- The empty value lets the last tag be removed: unticked boxes send nothing. --}}
+                <input type="hidden" name="tag_ids" value="">
+                <div class="flex flex-wrap gap-2">
+                    @foreach($tags as $tag)
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="tag_ids[]" value="{{ $tag->id }}" @checked(in_array($tag->id, old('tag_ids', []) ?: [])) class="peer sr-only">
+                            <x-app.tag :tag="$tag" class="!px-4 !py-2 !text-sm ring-1 ring-white transition peer-checked:bg-white peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
+                        </label>
+                    @endforeach
+                </div>
+            </x-app.card>
         @endif
 
-        {{-- Link settings --}}
-        <div class="glass-card rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
-                <span class="material-symbols-outlined !text-base text-primary">settings</span>
-                Link Settings
-            </h3>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {{-- Expiry --}}
-                <div>
-                    <label for="expires_at" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                        Expiry Date
-                        <x-feature-gate feature="link_expiry" label="Link Expiry">
-                            <span class="text-[10px] text-slate-400">(optional)</span>
-                        </x-feature-gate>
-                    </label>
-                    <input type="datetime-local" name="expires_at" id="expires_at"
-                           value="{{ old('expires_at') }}"
-                           class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-                    @error('expires_at')
-                        <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                {{-- Password --}}
-                <div>
-                    <label for="password" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                        Password Protection
-                    </label>
-                    @php
-                        $pwProtected = \App\Services\FeatureService::for(auth()->user())->can('password_protected_links');
-                    @endphp
-                    @if($pwProtected)
-                    <input type="password" name="password" id="password"
-                           placeholder="Leave blank for no password"
-                           class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+        <x-app.card title="Access" icon="shield">
+            <div class="grid gap-4 md:grid-cols-2">
+                <x-app.field label="Expiry date" name="expires_at">
+                    @if($features->can('link_expiry'))
+                        <input type="datetime-local" name="expires_at" id="expires_at" value="{{ old('expires_at') }}" class="field">
                     @else
-                        <div class="px-4 py-2.5 rounded-lg border border-dashed border-slate-200 dark:border-border-dark text-xs text-slate-400 flex items-center gap-2">
-                            <span class="material-symbols-outlined !text-sm">lock</span>
-                            Upgrade to unlock password protection
-                        </div>
+                        <x-app.locked>Not in your plan.</x-app.locked>
                     @endif
-                </div>
-
-                {{-- Bot protection --}}
-                <div class="col-span-full flex items-center gap-3">
-                    <label class="flex items-center gap-3 cursor-pointer">
-                        <div class="relative">
-                            <input type="checkbox" name="is_bot_protection_enabled" id="bot_protection" value="1"
-                                   {{ old('is_bot_protection_enabled') ? 'checked' : '' }}
-                                   class="sr-only peer">
-                            <div class="w-10 h-5 bg-slate-200 dark:bg-slate-700 peer-checked:bg-primary rounded-full transition-colors"></div>
-                            <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow peer-checked:translate-x-5 transition-transform"></div>
-                        </div>
-                        <span class="text-sm text-slate-600 dark:text-slate-300">Enable bot protection</span>
-                    </label>
+                </x-app.field>
+                <x-app.field label="Password" name="password">
+                    @if($features->can('password_protected_links'))
+                        <input type="password" name="password" id="password" placeholder="Leave blank for no password" autocomplete="new-password" class="field">
+                    @else
+                        <x-app.locked>Not in your plan.</x-app.locked>
+                    @endif
+                </x-app.field>
+                <div class="md:col-span-2">
+                    <x-app.toggle name="is_bot_protection_enabled" label="Bot protection" />
                 </div>
             </div>
-        </div>
+        </x-app.card>
 
-        {{-- UTM Parameters --}}
-        <details class="glass-card rounded-xl">
-            <summary class="p-6 cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2 select-none">
-                <span class="material-symbols-outlined !text-base text-primary">campaign</span>
-                UTM Campaign Tracking
-                <span class="ml-auto material-symbols-outlined !text-base text-slate-400">expand_more</span>
+        <details class="glass group">
+            <summary class="flex cursor-pointer list-none items-center gap-3 p-5 text-base font-semibold tracking-tight text-ink sm:p-6 [&::-webkit-details-marker]:hidden">
+                <x-app.icon-tile icon="campaign" />
+                Campaign tracking (UTM)
+                <x-ui.icon name="expand_more" class="ml-auto text-muted transition-transform group-open:rotate-180" />
             </summary>
-            <div class="px-6 pb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                @foreach(['utm_source' => 'Source (e.g. google)', 'utm_medium' => 'Medium (e.g. email)', 'utm_campaign' => 'Campaign name', 'utm_term' => 'Term (keywords)', 'utm_content' => 'Content (A/B test)'] as $field => $placeholder)
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{{ $field }}</label>
-                        <input type="text" name="{{ $field }}" value="{{ old($field) }}"
-                               placeholder="{{ $placeholder }}"
-                               class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-                    </div>
+            <div class="grid gap-4 px-5 pb-6 sm:px-6 md:grid-cols-2">
+                @foreach(['utm_source' => ['Source', 'google'], 'utm_medium' => ['Medium', 'email'], 'utm_campaign' => ['Campaign', 'spring-sale'], 'utm_term' => ['Term', 'running shoes'], 'utm_content' => ['Content', 'header-button']] as $field => [$label, $example])
+                    <x-app.field :label="$label" :name="$field">
+                        <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field) }}" placeholder="{{ $example }}" class="field">
+                    </x-app.field>
                 @endforeach
             </div>
         </details>
 
-        {{-- Meta tracking --}}
-        @php
-            $canMeta   = \App\Services\FeatureService::for(auth()->user())->can('meta_tracking');
-            $canGoogle = \App\Services\FeatureService::for(auth()->user())->can('google_tracking');
-        @endphp
-
-        @if($canMeta || $canGoogle)
-        <details class="glass-card rounded-xl">
-            <summary class="p-6 cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2 select-none">
-                <span class="material-symbols-outlined !text-base text-primary">analytics</span>
-                Pixel & Tag Tracking
-                <span class="ml-auto material-symbols-outlined !text-base text-slate-400">expand_more</span>
+        @if($features->can('meta_tracking') || $features->can('google_tracking'))
+        <details class="glass group">
+            <summary class="flex cursor-pointer list-none items-center gap-3 p-5 text-base font-semibold tracking-tight text-ink sm:p-6 [&::-webkit-details-marker]:hidden">
+                <x-app.icon-tile icon="analytics" />
+                Pixel and tag tracking
+                <x-ui.icon name="expand_more" class="ml-auto text-muted transition-transform group-open:rotate-180" />
             </summary>
-            <div class="px-6 pb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                @if($canMeta)
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Meta Pixel ID</label>
-                    <input type="text" name="meta_pixel_id" value="{{ old('meta_pixel_id') }}"
-                           placeholder="123456789012345"
-                           class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-                </div>
+            <div class="grid gap-4 px-5 pb-6 sm:px-6 md:grid-cols-2">
+                @if($features->can('meta_tracking'))
+                    <x-app.field label="Meta Pixel ID" name="meta_pixel_id">
+                        <input type="text" name="meta_pixel_id" id="meta_pixel_id" value="{{ old('meta_pixel_id') }}" placeholder="123456789012345" class="field">
+                    </x-app.field>
                 @endif
-                @if($canGoogle)
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Google Tag ID</label>
-                    <input type="text" name="google_tag_id" value="{{ old('google_tag_id') }}"
-                           placeholder="G-XXXXXXXXXX"
-                           class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-                </div>
+                @if($features->can('google_tracking'))
+                    <x-app.field label="Google tag ID" name="google_tag_id">
+                        <input type="text" name="google_tag_id" id="google_tag_id" value="{{ old('google_tag_id') }}" placeholder="G-XXXXXXXXXX" class="field">
+                    </x-app.field>
                 @endif
             </div>
         </details>
         @endif
 
-        {{-- Actions --}}
-        <div class="flex items-center justify-between pt-2">
-            <a href="{{ route('app.links.index') }}"
-               class="text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition">
-                Cancel
-            </a>
-            <button type="submit"
-                    class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg transition-colors">
-                <span class="material-symbols-outlined !text-base">add_link</span>
-                Create Short Link
-            </button>
+        <div class="flex items-center justify-end gap-3">
+            <x-app.button variant="secondary" :href="route('app.links.index')">Cancel</x-app.button>
+            <x-app.button type="submit" arrow>Create link</x-app.button>
         </div>
     </form>
 </div>

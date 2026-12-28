@@ -1,219 +1,100 @@
 @extends('layouts.app')
 @section('title', $link->title ?: $link->short_code)
-@section('page-title', $link->title ?: $link->short_code)
+@section('page-title', 'Link details')
 
 @section('content')
-<div class="space-y-6">
+@php
+    // The summary only lists days that had clicks; fill the rest so gaps show as gaps.
+    $counts = array_column($summary['clicks_over_time'], 'count', 'date');
+    $daily  = collect(\Carbon\CarbonPeriod::create($from->copy()->startOfDay(), $to->copy()->startOfDay()))
+        ->mapWithKeys(fn ($day) => [$day->toDateString() => $counts[$day->toDateString()] ?? 0]);
+@endphp
 
-    {{-- ── Link header --}}
-    <div class="glass-card rounded-xl p-6 flex flex-wrap gap-4 items-start">
-        {{-- Favicon --}}
-        <div class="size-14 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
-            <img src="https://www.google.com/s2/favicons?domain={{ parse_url($link->destination_url, PHP_URL_HOST) }}&sz=64"
-                 class="size-10 object-contain"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="">
-            <span class="material-symbols-outlined text-slate-400 !text-2xl hidden">link</span>
-        </div>
-
-        <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-lg font-bold text-slate-800 dark:text-slate-100">
-                    {{ $link->title ?: $link->short_code }}
-                </h1>
-                @if($link->is_active)
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-green-100 dark:bg-green-900/30 text-green-600">
-                        <span class="size-1.5 rounded-full bg-green-500"></span> Active
-                    </span>
+<div class="space-y-5">
+    <section class="glass flex flex-wrap items-center gap-4 p-5 sm:p-6">
+        <x-app.favicon :url="$link->destination_url" class="!size-14" />
+        <div class="min-w-0 flex-1 basis-64">
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="h-card !text-lg">{{ $link->title ?: $link->short_code }}</h2>
+                @if($link->is_expired)
+                    <x-app.badge tone="red" icon="schedule">Expired</x-app.badge>
+                @elseif($link->is_active)
+                    <x-app.badge tone="green" icon="check">Active</x-app.badge>
                 @else
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-500">
-                        <span class="size-1.5 rounded-full bg-slate-400"></span> Inactive
-                    </span>
+                    <x-app.badge icon="pause">Inactive</x-app.badge>
                 @endif
             </div>
-
-            <div class="flex items-center gap-2 mt-1">
-                <a href="{{ $link->short_url }}" target="_blank" class="text-primary font-mono text-sm hover:underline">{{ $link->short_url }}</a>
-                <button onclick="navigator.clipboard.writeText('{{ $link->short_url }}')"
-                        class="text-slate-400 hover:text-primary transition-colors">
-                    <span class="material-symbols-outlined !text-base">content_copy</span>
-                </button>
+            <div class="mt-1 flex items-center gap-1">
+                <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="truncate text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
+                <x-app.copy-button :value="$link->short_url" />
             </div>
-
-            <p class="text-xs text-slate-400 mt-1 truncate" title="{{ $link->destination_url }}">→ {{ $link->destination_url }}</p>
+            <p class="truncate text-sm text-muted" title="{{ $link->destination_url }}">Goes to {{ $link->destination_url }}</p>
         </div>
-
-        {{-- Action buttons --}}
-        <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('app.links.edit', $link->ulid) }}"
-               class="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-slate-200 dark:border-border-dark text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary rounded-lg transition">
-                <span class="material-symbols-outlined !text-sm">edit</span> Edit
-            </a>
-            <a href="{{ route('app.analytics.show', $link->ulid) }}"
-               class="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-slate-200 dark:border-border-dark text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary rounded-lg transition">
-                <span class="material-symbols-outlined !text-sm">bar_chart</span> Analytics
-            </a>
+        <div class="flex gap-2">
+            <x-app.button variant="secondary" icon="edit" :href="route('app.links.edit', $link->ulid)">Edit</x-app.button>
+            <x-app.button :href="route('app.analytics.show', $link->ulid)" arrow>Analytics</x-app.button>
         </div>
+    </section>
+
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <x-app.stat-card label="Clicks" :value="number_format($summary['total_clicks'])" icon="ads_click" />
+        <x-app.stat-card label="Unique clicks" :value="number_format($summary['unique_clicks'])" icon="person" tone="blue" />
+        <x-app.stat-card label="Top country" :value="$summary['top_countries'][0]['country'] ?? 'None yet'" icon="public" tone="teal" />
+        <x-app.stat-card label="Top device" :value="ucfirst($summary['top_devices'][0]['device_type'] ?? 'None yet')" icon="devices" tone="amber" />
     </div>
 
-    {{-- ── Stats summary ────────────────────────────────────────────────── --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <x-stats-card label="Total Clicks"  :value="number_format($summary['total_clicks'])"  icon="ads_click"   color="primary" />
-        <x-stats-card label="Unique Clicks" :value="number_format($summary['unique_clicks'])" icon="person"      color="blue" />
-        <x-stats-card label="Top Country"   :value="$summary['top_countries'][0]['country'] ?? '—'" icon="public" color="green" />
-        <x-stats-card label="Top Device"    :value="ucfirst($summary['top_devices'][0]['device_type'] ?? '—')" icon="devices" color="amber" />
-    </div>
-
-    {{-- ── Clicks over time ────────────────────────────────────────────── --}}
-    <div class="glass-card rounded-xl p-5">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200">Clicks Over Time</h3>
-            <a href="{{ route('app.analytics.show', $link->ulid) }}"
-               class="text-xs text-primary hover:underline">Full analytics →</a>
-        </div>
-
-        @if(! empty($summary['clicks_over_time']))
-            @php $maxClicks = max(array_column($summary['clicks_over_time'], 'count') ?: [1]); @endphp
-            <div class="h-32 flex items-end gap-1">
-                @foreach ($summary['clicks_over_time'] as $item)
-                    @php $pct = $maxClicks > 0 ? ($item['count'] / $maxClicks * 100) : 0; @endphp
-                    <div class="flex-1 flex flex-col items-center gap-0.5 group relative">
-                        <div class="absolute bottom-full mb-1 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap z-10">
-                            {{ $item['date'] }}: {{ $item['count'] }}
-                        </div>
-                        <div class="w-full bg-primary/60 hover:bg-primary rounded-sm transition-all"
-                             style="height: {{ max($pct, 2) }}%">
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+    <x-app.card title="Clicks per day">
+        <x-slot:actions><span class="text-sm text-muted">{{ $from->format('M j') }} to {{ $to->format('M j, Y') }}</span></x-slot:actions>
+        @if($summary['total_clicks'] > 0)
+            <x-app.bar-chart :data="$daily" />
         @else
-            <p class="text-sm text-slate-400 text-center py-8">No click data yet.</p>
+            <p class="py-8 text-center text-sm text-muted">No clicks in this period.</p>
         @endif
+    </x-app.card>
+
+    <div class="grid gap-5 md:grid-cols-2">
+        <x-app.card title="Top countries"><x-app.breakdown :items="$summary['top_countries']" key="country" /></x-app.card>
+        <x-app.card title="Top referrers"><x-app.breakdown :items="$summary['top_referrers']" key="referrer_domain" /></x-app.card>
+        <x-app.card title="Devices"><x-app.breakdown :items="$summary['top_devices']" key="device_type" capitalize /></x-app.card>
+        <x-app.card title="Browsers"><x-app.breakdown :items="$summary['top_browsers']" key="browser" /></x-app.card>
     </div>
 
-    {{-- ── Details grid ─────────────────────────────────────────────────── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {{-- Countries --}}
-        <div class="glass-card rounded-xl p-5">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4">Top Countries</h3>
-            @forelse ($summary['top_countries'] as $item)
-                <div class="flex items-center justify-between py-1.5">
-                    <span class="text-sm text-slate-600 dark:text-slate-300">{{ $item['country'] ?? 'Unknown' }}</span>
-                    <span class="text-sm font-semibold">{{ number_format($item['count']) }}</span>
-                </div>
-            @empty
-                <p class="text-sm text-slate-400">No data yet.</p>
-            @endforelse
-        </div>
-
-        {{-- Referrers --}}
-        <div class="glass-card rounded-xl p-5">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4">Top Referrers</h3>
-            @forelse ($summary['top_referrers'] as $item)
-                <div class="flex items-center justify-between py-1.5">
-                    <span class="text-sm text-slate-600 dark:text-slate-300 truncate max-w-[200px]">{{ $item['referrer_domain'] ?? 'Direct' }}</span>
-                    <span class="text-sm font-semibold">{{ number_format($item['count']) }}</span>
-                </div>
-            @empty
-                <p class="text-sm text-slate-400">No data yet.</p>
-            @endforelse
-        </div>
-
-        {{-- Devices  --}}
-        <div class="glass-card rounded-xl p-5">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4">Devices</h3>
-            @forelse ($summary['top_devices'] as $item)
-                <div class="flex items-center justify-between py-1.5">
-                    <span class="text-sm text-slate-600 dark:text-slate-300 capitalize">{{ $item['device_type'] }}</span>
-                    <span class="text-sm font-semibold">{{ number_format($item['count']) }}</span>
-                </div>
-            @empty
-                <p class="text-sm text-slate-400">No data yet.</p>
-            @endforelse
-        </div>
-
-        {{-- Browsers --}}
-        <div class="glass-card rounded-xl p-5">
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4">Browsers</h3>
-            @forelse ($summary['top_browsers'] as $item)
-                <div class="flex items-center justify-between py-1.5">
-                    <span class="text-sm text-slate-600 dark:text-slate-300">{{ $item['browser'] ?? 'Unknown' }}</span>
-                    <span class="text-sm font-semibold">{{ number_format($item['count']) }}</span>
-                </div>
-            @empty
-                <p class="text-sm text-slate-400">No data yet.</p>
-            @endforelse
-        </div>
-    </div>
-
-    {{-- ── QR Code section ─────────────────────────────────────────────── --}}
-    <x-feature-gate feature="qrcode">
-        <div class="glass-card rounded-xl p-5 flex flex-wrap gap-6 items-start">
-            <div>
-                <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">QR Code</h3>
-                @if($link->qrCode)
-                    <div class="p-3 bg-white rounded-xl inline-block">
-                        <img src="{{ Storage::url($link->qrCode->file_path) }}"
-                             class="size-28 object-contain"
-                             alt="QR Code for {{ $link->short_url }}" />
+    <x-feature-gate feature="qrcode" label="QR code generation">
+        <x-app.card title="QR code" icon="qr_code_2">
+            <div class="flex flex-wrap items-center gap-6">
+                @if($link->qrCode && Storage::disk('local')->exists($link->qrCode->file_path))
+                    <div class="rounded-2xl bg-white p-3 shadow-sm">
+                        <img src="data:image/{{ $link->qrCode->format === 'svg' ? 'svg+xml' : $link->qrCode->format }};base64,{{ base64_encode(Storage::disk('local')->get($link->qrCode->file_path)) }}"
+                             class="size-28 object-contain" alt="QR code for {{ $link->short_url }}">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <x-app.button icon="download" :href="route('app.qrcodes.download', $link->ulid)">Download</x-app.button>
+                        <x-app.button variant="secondary" icon="palette" :href="route('app.qrcodes.show', $link->ulid)">Customise</x-app.button>
                     </div>
                 @else
-                    <p class="text-xs text-slate-400">Not generated yet.</p>
+                    <p class="flex-1 text-sm text-muted">Make a QR code that opens this link.</p>
+                    <x-app.button :href="route('app.qrcodes.show', $link->ulid)" arrow>Create QR code</x-app.button>
                 @endif
             </div>
-            <div class="flex flex-col gap-2 pt-1">
-                <form method="POST" action="{{ route('app.qrcodes.generate', $link->ulid) }}">
-                    @csrf
-                    <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors">
-                        <span class="material-symbols-outlined !text-sm">qr_code_2</span>
-                        {{ $link->qrCode ? 'Regenerate' : 'Generate' }} QR
-                    </button>
-                </form>
-                @if($link->qrCode)
-                    <a href="{{ route('app.qrcodes.download', $link->ulid) }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 dark:border-border-dark text-sm text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary rounded-lg transition">
-                        <span class="material-symbols-outlined !text-sm">download</span> Download
-                    </a>
-                    <a href="{{ route('app.qrcodes.show', $link->ulid) }}"
-                       class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-primary transition">
-                        Customise colours →
-                    </a>
-                @endif
-            </div>
-        </div>
+        </x-app.card>
     </x-feature-gate>
 
-    {{-- ── Link metadata ────────────────────────────────────────────────── --}}
-    <div class="glass-card rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-4">Link Details</h3>
-        <dl class="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
-            <div>
-                <dt class="text-xs text-slate-400 mb-0.5">Short Code</dt>
-                <dd class="font-mono font-semibold">{{ $link->short_code }}</dd>
-            </div>
-            <div>
-                <dt class="text-xs text-slate-400 mb-0.5">Created</dt>
-                <dd>{{ $link->created_at->format('M j, Y H:i') }}</dd>
-            </div>
-            <div>
-                <dt class="text-xs text-slate-400 mb-0.5">Expires</dt>
-                <dd>{{ $link->expires_at ? $link->expires_at->format('M j, Y H:i') : 'Never' }}</dd>
-            </div>
-            <div>
-                <dt class="text-xs text-slate-400 mb-0.5">Password Protected</dt>
-                <dd>{{ $link->is_password_protected ? 'Yes' : 'No' }}</dd>
-            </div>
-            <div>
-                <dt class="text-xs text-slate-400 mb-0.5">Bot Protection</dt>
-                <dd>{{ $link->is_bot_protection_enabled ? 'Enabled' : 'Disabled' }}</dd>
-            </div>
-            <div>
-                <dt class="text-xs text-slate-400 mb-0.5">Custom Domain</dt>
-                <dd>{{ $link->domain?->domain ?? 'None (default)' }}</dd>
-            </div>
+    <x-app.card title="Settings">
+        <dl class="grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            @foreach([
+                'Slug'           => $link->short_code,
+                'Domain'         => $link->domain?->domain ?? request()->getHost(),
+                'Created'        => $link->created_at->format('M j, Y, H:i'),
+                'Expires'        => $link->expires_at?->format('M j, Y, H:i') ?? 'Never',
+                'Password'       => $link->is_password_protected ? 'On' : 'Off',
+                'Bot protection' => $link->is_bot_protection_enabled ? 'On' : 'Off',
+            ] as $term => $value)
+                <div>
+                    <dt class="text-muted">{{ $term }}</dt>
+                    <dd class="mt-0.5 break-words font-medium text-ink">{{ $value }}</dd>
+                </div>
+            @endforeach
         </dl>
-    </div>
-
+    </x-app.card>
 </div>
 @endsection

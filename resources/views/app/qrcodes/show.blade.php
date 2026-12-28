@@ -1,122 +1,66 @@
 @extends('layouts.app')
-@section('title', 'QR Code — ' . $link->title)
-@section('page-title', 'QR Code')
+@section('title', 'QR code: ' . ($link->title ?: $link->short_code))
+@section('page-title', 'QR code')
 
 @section('content')
-<div class="max-w-2xl space-y-6">
-
-    {{-- ── Preview ───────────────────────────────────────────────────────── --}}
-    <div class="glass-card rounded-xl p-6 flex flex-col items-center gap-4">
-        @if($qrCode)
-            <div class="p-3 bg-white rounded-xl shadow-sm">
-                <img src="{{ Storage::url($qrCode->path) }}"
-                     alt="QR Code for {{ $link->title }}"
-                     class="size-48 object-contain" />
+<div class="grid max-w-5xl items-start gap-5 lg:grid-cols-[20rem_1fr]">
+    <x-app.card class="flex flex-col items-center gap-4 text-center">
+        @if($qrCode && Storage::disk('local')->exists($qrCode->file_path))
+            <div class="rounded-3xl bg-white p-4 shadow-sm">
+                <img src="data:image/{{ $qrCode->format === 'svg' ? 'svg+xml' : $qrCode->format }};base64,{{ base64_encode(Storage::disk('local')->get($qrCode->file_path)) }}"
+                     class="size-48 object-contain" alt="QR code for {{ $link->short_url }}">
             </div>
-            <p class="text-xs text-slate-400">
-                Last generated {{ $qrCode->updated_at->diffForHumans() }}
-            </p>
-            <a href="{{ route('app.qrcodes.download', $link->ulid) }}"
-               class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg transition-colors">
-                <span class="material-symbols-outlined !text-base">download</span>
-                Download QR Code
-            </a>
+            <p class="text-sm text-muted">Made {{ $qrCode->updated_at->diffForHumans() }}</p>
+            <x-app.button icon="download" :href="route('app.qrcodes.download', $link->ulid)">Download</x-app.button>
         @else
-            <div class="size-48 rounded-xl bg-slate-100 dark:bg-slate-800 flex flex-col items-center justify-center gap-2 text-slate-400">
-                <span class="material-symbols-outlined !text-4xl">qr_code_2</span>
-                <p class="text-xs">Not generated yet</p>
+            <div class="flex size-56 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-accent-soft bg-white/40 text-muted">
+                <x-ui.icon name="qr_code_2" class="!text-5xl" />
+                <p class="text-sm">Not created yet</p>
             </div>
         @endif
-    </div>
+        <a href="{{ route('app.links.show', $link->ulid) }}" class="max-w-full truncate text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
+    </x-app.card>
 
-    {{-- ── Customise ─────────────────────────────────────────────────────── --}}
-    <div class="glass-card rounded-xl p-6">
-        <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-5">
-            <span class="material-symbols-outlined !text-base align-middle mr-1 text-primary">tune</span>
-            Customise
-        </h3>
-
+    <x-app.card title="Customise" icon="palette">
         <form method="POST" action="{{ route('app.qrcodes.generate', $link->ulid) }}" class="space-y-4">
             @csrf
+            <div class="grid gap-4 sm:grid-cols-2">
+                @foreach(['foreground_color' => ['Code colour', '#000000'], 'background_color' => ['Background colour', '#ffffff']] as $field => [$label, $default])
+                    @php $colour = old($field, $qrCode?->$field ?? $default); @endphp
+                    <x-app.field :label="$label" :name="$field">
+                        <div class="field flex items-center gap-3" x-data="{ colour: @js($colour) }">
+                            <input type="color" name="{{ $field }}" id="{{ $field }}" x-model="colour" value="{{ $colour }}" class="size-7 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0">
+                            <span class="font-mono text-sm uppercase text-body" x-text="colour">{{ $colour }}</span>
+                        </div>
+                    </x-app.field>
+                @endforeach
 
-            <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Foreground Color</label>
-                    <div class="flex items-center gap-3">
-                        <input type="color" name="foreground_color"
-                               value="{{ old('foreground_color', $qrCode?->settings['foreground_color'] ?? '#000000') }}"
-                               class="size-9 rounded cursor-pointer border border-slate-200 dark:border-border-dark" />
-                        <input type="text" id="fg-text"
-                               value="{{ old('foreground_color', $qrCode?->settings['foreground_color'] ?? '#000000') }}"
-                               class="flex-1 px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none"
-                               readonly />
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Background Color</label>
-                    <div class="flex items-center gap-3">
-                        <input type="color" name="background_color"
-                               value="{{ old('background_color', $qrCode?->settings['background_color'] ?? '#ffffff') }}"
-                               class="size-9 rounded cursor-pointer border border-slate-200 dark:border-border-dark" />
-                        <input type="text" id="bg-text"
-                               value="{{ old('background_color', $qrCode?->settings['background_color'] ?? '#ffffff') }}"
-                               class="flex-1 px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none"
-                               readonly />
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Size (px)</label>
-                    <select name="size"
-                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary transition">
-                        @foreach([200, 300, 400, 500, 600] as $sz)
-                            <option value="{{ $sz }}" @selected(old('size', $qrCode?->settings['size'] ?? 300) == $sz)>{{ $sz }}×{{ $sz }}</option>
+                <x-app.field label="Size" name="size">
+                    <select name="size" id="size" class="field">
+                        @foreach([200, 300, 400, 500, 600] as $size)
+                            <option value="{{ $size }}" @selected(old('size', $qrCode?->size ?? 300) == $size)>{{ $size }} × {{ $size }} px</option>
                         @endforeach
                     </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Format</label>
-                    <div class="flex gap-3 pt-2.5">
-                        @foreach(['png', 'svg'] as $fmt)
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="radio" name="format" value="{{ $fmt }}"
-                                       @checked(old('format', $qrCode?->settings['format'] ?? 'png') === $fmt)
-                                       class="accent-primary" />
-                                <span class="text-sm text-slate-600 dark:text-slate-300 uppercase">{{ $fmt }}</span>
-                            </label>
+                </x-app.field>
+                <x-app.field label="File type" name="format">
+                    <select name="format" id="format" class="field">
+                        @foreach($canMakePng ? ['png' => 'PNG', 'svg' => 'SVG'] : ['svg' => 'SVG'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('format', $qrCode?->format ?? 'png') === $value)>{{ $label }}</option>
                         @endforeach
-                    </div>
-                </div>
+                    </select>
+                </x-app.field>
             </div>
 
-            <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Logo URL (optional)</label>
-                <input type="url" name="logo_url"
-                       value="{{ old('logo_url', $qrCode?->settings['logo_url'] ?? '') }}"
-                       placeholder="https://example.com/logo.png"
-                       class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-border-dark rounded-lg focus:outline-none focus:ring-1 focus:ring-primary transition" />
-            </div>
+            @if($canMakePng)
+                <x-app.field label="Logo URL" name="logo_url" hint="Optional. Shown in the middle of PNG codes.">
+                    <input type="url" name="logo_url" id="logo_url" value="{{ old('logo_url', $qrCode?->logo_url) }}" placeholder="https://example.com/logo.png" class="field">
+                </x-app.field>
+            @endif
 
-            <div class="flex justify-end">
-                <button type="submit"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg transition-colors">
-                    <span class="material-symbols-outlined !text-base">qr_code_2</span>
-                    Generate QR Code
-                </button>
+            <div class="flex justify-end pt-2">
+                <x-app.button type="submit" arrow>{{ $qrCode ? 'Update QR code' : 'Create QR code' }}</x-app.button>
             </div>
         </form>
-    </div>
-
+    </x-app.card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.querySelectorAll('input[type="color"]').forEach(picker => {
-    const textInput = picker.parentElement.querySelector('input[type="text"]');
-    picker.addEventListener('input', () => { textInput.value = picker.value; });
-});
-</script>
-@endpush

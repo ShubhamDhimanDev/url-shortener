@@ -1,110 +1,75 @@
 @extends('layouts.app')
-@section('title', 'Custom Domains')
-@section('page-title', 'Custom Domains')
+@section('title', 'Domains')
+@section('page-title', 'Domains')
 
 @section('content')
-<div class="space-y-4">
-
-    {{-- ── Add domain CTA ──────────────────────────────────────────────── --}}
-    <div class="flex items-center justify-between">
-        <p class="text-sm text-slate-500 dark:text-slate-400">
-            Connect your own domain to use it for short links.
-        </p>
-        <a href="{{ route('app.domains.create') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors">
-            <span class="material-symbols-outlined !text-base">add</span>
-            Add Domain
-        </a>
+<div class="space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">Use your own domain for short links.</p>
+        <x-app.button variant="secondary" icon="add" :href="route('app.domains.create')">Add domain</x-app.button>
     </div>
 
-    {{-- ── Domain list ─────────────────────────────────────────────────── --}}
-    @forelse ($domains as $domain)
-        <div class="glass-card rounded-xl p-5 flex flex-wrap gap-4 items-center">
-            <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 font-mono">
-                        {{ $domain->domain }}
-                    </span>
-
-                    {{-- Verification status --}}
-                    @if($domain->is_verified)
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-green-100 dark:bg-green-900/30 text-green-600">
-                            <span class="material-symbols-outlined !text-xs">verified</span> Verified
-                        </span>
-                    @else
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-600">
-                            <span class="material-symbols-outlined !text-xs">pending</span> Pending verification
-                        </span>
-                    @endif
-
-                    {{-- SSL status --}}
-                    @if($domain->ssl_status === 'active')
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600">
-                            <span class="material-symbols-outlined !text-xs">lock</span> SSL Active
-                        </span>
-                    @elseif($domain->ssl_status === 'failed')
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-red-100 dark:bg-red-900/30 text-red-500">
-                            <span class="material-symbols-outlined !text-xs">no_encryption</span> SSL Failed
-                        </span>
-                    @endif
-
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-                        {{ str_replace('_', ' ', $domain->type) }}
-                    </span>
-                </div>
-
-                <p class="text-xs text-slate-400 mt-1">
-                    {{ $domain->links_count }} link{{ $domain->links_count !== 1 ? 's' : '' }} using this domain
-                    · Added {{ $domain->created_at->diffForHumans() }}
-                </p>
-
-                {{-- DNS instructions (if not verified) --}}
-                @if(! $domain->is_verified)
-                    <div class="mt-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/50">
-                        <p class="text-xs font-medium text-amber-700 dark:text-amber-400 mb-1">Add this DNS TXT record to verify ownership:</p>
-                        <code class="text-xs font-mono text-amber-800 dark:text-amber-300 break-all">
-                            {{ $domain->verification_token }}
-                        </code>
+    @forelse($domains as $domain)
+        <x-app.card>
+            <div class="flex flex-wrap items-center gap-4">
+                <x-app.icon-tile icon="language" :tone="$domain->is_verified ? 'teal' : 'amber'" />
+                <div class="min-w-0 flex-1 basis-56">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="break-all text-base font-semibold text-ink">{{ $domain->domain }}</h2>
+                        @if($domain->is_verified)
+                            <x-app.badge tone="green" icon="check">Verified</x-app.badge>
+                        @else
+                            <x-app.badge tone="amber" icon="schedule">Waiting for DNS</x-app.badge>
+                        @endif
+                        @if($domain->ssl_status === 'active')
+                            <x-app.badge tone="blue" icon="lock">SSL active</x-app.badge>
+                        @elseif($domain->ssl_status === 'failed')
+                            <x-app.badge tone="red" icon="error">SSL failed</x-app.badge>
+                        @endif
                     </div>
-                @endif
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-                @if(! $domain->is_verified)
-                    <form method="POST" action="{{ route('app.domains.verify', $domain) }}">
-                        @csrf
-                        <button type="submit"
-                                class="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-amber-300 dark:border-amber-700 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg transition">
-                            <span class="material-symbols-outlined !text-sm">refresh</span> Verify
-                        </button>
+                    <p class="mt-1 text-sm text-muted">
+                        {{ $domain->type === 'custom_subdomain' ? 'Platform subdomain' : 'Custom domain' }},
+                        {{ $domain->links_count }} {{ Str::plural('link', $domain->links_count) }}, added {{ $domain->created_at->diffForHumans() }}
+                    </p>
+                </div>
+                <div class="flex gap-2">
+                    @unless($domain->is_verified)
+                        <form method="POST" action="{{ route('app.domains.verify', $domain) }}">
+                            @csrf
+                            <x-app.button type="submit">Verify</x-app.button>
+                        </form>
+                    @endunless
+                    <form method="POST" action="{{ route('app.domains.destroy', $domain) }}"
+                          onsubmit="return confirm({{ Js::from('Remove ' . $domain->domain . '?') }})">
+                        @csrf @method('DELETE')
+                        <x-app.button type="submit" variant="danger">Remove</x-app.button>
                     </form>
-                @endif
-
-                <form method="POST" action="{{ route('app.domains.destroy', $domain) }}"
-                      onsubmit="return confirm('Remove {{ $domain->domain }}? Links using this domain will fall back to the default domain.')">
-                    @csrf @method('DELETE')
-                    <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-slate-200 dark:border-border-dark text-slate-500 hover:border-red-400 hover:text-red-500 rounded-lg transition">
-                        <span class="material-symbols-outlined !text-sm">delete</span> Remove
-                    </button>
-                </form>
+                </div>
             </div>
-        </div>
+
+            @unless($domain->is_verified)
+                <div class="mt-5 rounded-2xl border border-white bg-white/50 p-4 text-sm">
+                    <p class="font-medium text-ink">Add this DNS record, then press Verify</p>
+                    <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+                        <dt class="text-muted">Type</dt>
+                        <dd class="font-mono text-ink">TXT</dd>
+                        <dt class="text-muted">Name</dt>
+                        <dd class="flex items-center gap-1 font-mono text-ink"><span class="break-all">_verify.{{ $domain->domain }}</span><x-app.copy-button :value="'_verify.' . $domain->domain" label="Copy record name" /></dd>
+                        <dt class="text-muted">Value</dt>
+                        <dd class="flex items-center gap-1 font-mono text-ink"><span class="break-all">{{ $domain->verification_token }}</span><x-app.copy-button :value="$domain->verification_token" label="Copy record value" /></dd>
+                    </dl>
+                </div>
+            @endunless
+        </x-app.card>
     @empty
-        <div class="glass-card rounded-xl p-12 text-center">
-            <span class="material-symbols-outlined !text-5xl text-slate-300 dark:text-slate-700">language</span>
-            <p class="mt-3 text-slate-500 dark:text-slate-400">No custom domains yet.</p>
-            <a href="{{ route('app.domains.create') }}"
-               class="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors">
-                <span class="material-symbols-outlined !text-base">add</span>
-                Add Your First Domain
-            </a>
-        </div>
+        <x-app.card>
+            <x-app.empty-state icon="language" title="No domains yet">
+                Add a domain you own to put your name in every short link.
+                <x-slot:action><x-app.button :href="route('app.domains.create')" arrow>Add your first domain</x-app.button></x-slot:action>
+            </x-app.empty-state>
+        </x-app.card>
     @endforelse
 
-    @if($domains->hasPages())
-        <div class="flex justify-center">{{ $domains->links() }}</div>
-    @endif
-
+    {{ $domains->links('components.app.pagination') }}
 </div>
 @endsection

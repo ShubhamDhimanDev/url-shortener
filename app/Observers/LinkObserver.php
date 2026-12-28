@@ -94,13 +94,17 @@ class LinkObserver
      * Bust all cache keys associated with this link.
      *
      * Keys cleared:
-     *  - redirect resolution cache  : "link:short_code:{$code}"   (5 min TTL, set by RedirectController)
+     *  - redirect resolution cache  : "link:short:{$code}"   (5 min TTL, set by RedirectController)
      *  - per-link analytics cache   : tagged  ['analytics', "link:{$id}"]  (set by AnalyticsService)
      */
     private function clearLinkCache(Link $link): void
     {
         // 1. Redirect-resolution cache (plain key — no tagging required).
-        Cache::forget("link:short_code:{$link->short_code}");
+        Cache::forget("link:short:{$link->short_code}");
+
+        if ($link->wasChanged('short_code')) {
+            Cache::forget("link:short:{$link->getOriginal('short_code')}");
+        }
 
         // 2. Analytics tagged cache (requires a tag-compatible driver such as Redis or Memcached).
         //    Silently swallow the exception when the driver does not support tags

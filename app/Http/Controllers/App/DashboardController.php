@@ -57,7 +57,7 @@ class DashboardController extends Controller
             )
             ->whereIn('link_id', $linkIds)
             ->where('is_bot', false)
-            ->where('clicked_at', '>=', Carbon::now()->subDays(13))
+            ->where('clicked_at', '>=', Carbon::now()->subDays(13)->startOfDay())
             ->groupBy('date')
             ->orderBy('date')
             ->pluck('count', 'date');

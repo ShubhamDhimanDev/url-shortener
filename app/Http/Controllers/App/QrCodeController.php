@@ -27,7 +27,7 @@ class QrCodeController extends Controller
             'foreground_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'background_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'size'             => ['nullable', 'integer', 'min:100', 'max:1000'],
-            'format'           => ['nullable', 'in:png,svg'],
+            'format'           => ['nullable', QrCodeService::canMakePng() ? 'in:png,svg' : 'in:svg'],
             'logo_url'         => ['nullable', 'url'],
         ]);
 
@@ -71,7 +71,7 @@ class QrCodeController extends Controller
 
         $qrCode = $link->qrCode;
 
-        return view('app.qrcodes.show', compact('link', 'qrCode'));
+        return view('app.qrcodes.show', ['link' => $link, 'qrCode' => $qrCode, 'canMakePng' => QrCodeService::canMakePng()]);
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────

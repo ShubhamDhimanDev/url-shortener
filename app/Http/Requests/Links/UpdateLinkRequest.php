@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Links;
 
+use App\Models\Link;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,13 +10,14 @@ class UpdateLinkRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $link = $this->route('link');
-        return $this->user()?->can('update', $link) ?? false;
+        $link = $this->link();
+
+        return $link !== null && $this->user()?->can('update', $link);
     }
 
     public function rules(): array
     {
-        $linkId = $this->route('link')?->id;
+        $linkId = $this->link()?->id;
 
         return [
             'destination_url'           => ['sometimes', 'required', 'url', 'max:2048'],
@@ -25,6 +27,7 @@ class UpdateLinkRequest extends FormRequest
             'description'               => ['nullable', 'string', 'max:1000'],
             'og_image'                  => ['nullable', 'url', 'max:2048'],
             'password'                  => ['nullable', 'string', 'min:4', 'max:255'],
+            'remove_password'           => ['boolean'],
             'expires_at'                => ['nullable', 'date', 'after:now'],
             'utm_source'                => ['nullable', 'string', 'max:255'],
             'utm_medium'                => ['nullable', 'string', 'max:255'],
@@ -38,5 +41,11 @@ class UpdateLinkRequest extends FormRequest
             'tag_ids'                   => ['nullable', 'array'],
             'tag_ids.*'                 => ['integer', 'exists:link_tags,id'],
         ];
+    }
+
+    /** The route carries the link's ulid, not a bound model. */
+    private function link(): ?Link
+    {
+        return Link::where('ulid', $this->route('ulid'))->first();
     }
 }

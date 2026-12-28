@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Subscriptions\CreateSubscriptionRequest;
 use App\Models\Invoice;
 use App\Models\Plan;
+use App\Support\PublicPlans;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,11 +41,18 @@ class BillingController extends Controller
             ->latest()
             ->paginate(10);
 
+        $planFeatures = PublicPlans::all()->firstWhere('slug', $activePlan?->slug ?? 'free')['features'] ?? [];
+
+        // The PDF package is not installed everywhere, and the download fails without it.
+        $canDownloadInvoices = class_exists(Pdf::class);
+
         return view('app.billing.index', compact(
             'subscription',
             'activePlan',
             'paymentMethods',
             'invoices',
+            'planFeatures',
+            'canDownloadInvoices',
             'entity',
         ));
     }
@@ -59,10 +67,11 @@ class BillingController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        $publicPlans  = PublicPlans::all()->keyBy('slug');
         $entity       = $this->resolveEntity($request->user());
         $currentPlan  = $entity->subscription?->plan;
 
-        return view('app.billing.plans', compact('plans', 'currentPlan', 'entity'));
+        return view('app.billing.plans', compact('plans', 'publicPlans', 'currentPlan', 'entity'));
     }
 
     // ─── Subscribe ────────────────────────────────────────────────────────────
