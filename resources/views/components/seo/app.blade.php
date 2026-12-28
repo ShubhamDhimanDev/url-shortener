@@ -28,6 +28,7 @@
         '@id'                 => $home . '#app',
         'name'                => config('app.name'),
         'url'                 => $home,
+        'image'               => $home . 'logo-512.png',
         'description'         => 'A URL shortener with click analytics, custom slugs, custom domains, QR codes, link previews and team workspaces.',
         'applicationCategory' => 'UtilitiesApplication',
         'operatingSystem'     => 'Any, in a web browser',
