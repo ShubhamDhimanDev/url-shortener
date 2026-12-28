@@ -60,7 +60,7 @@ if ! php "$current/artisan" optimize; then
     fail "could not build the caches. The previous release is live again."
 fi
 
-# Workers finish their current job, then exit. Cron starts new ones.
+# Workers finish their current job, then exit. The scheduler starts new ones.
 php "$current/artisan" queue:restart
 
 echo "Live: $current"

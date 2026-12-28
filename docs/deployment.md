@@ -83,14 +83,12 @@ The final `yes` matters. Without it, HestiaCP limits PHP to `current/public`, an
 
 Run the workflow again. All steps should pass. To return to the old folder, run the same command with the old path under `public_html` in place of `current/public`.
 
-### 4. Start the scheduler and the queue
+### 4. Start the scheduler
 
-Emails and click analytics are queued, so they need the second job. If jobs or workers for the old folder exist (`v-list-cron-jobs powerhouse`, or Supervisor), remove them first:
+One cron job runs the scheduled tasks and the queue, which sends emails and records click analytics:
 
 ```bash
-app=/home/powerhouse/web/url.insanedev.in/public_html/current
-v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php artisan schedule:run >/dev/null 2>&1"
-v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php artisan queue:work --stop-when-empty --max-time=55 --queue=default,webhooks,notifications,analytics >/dev/null 2>&1"
+v-add-cron-job powerhouse '*' '*' '*' '*' '*' 'cd /home/powerhouse/web/url.insanedev.in/public_html/current && /usr/bin/php artisan schedule:run >/dev/null 2>&1'
 ```
 
 ### 5. New databases only: roles, plans and the admin
