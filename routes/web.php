@@ -283,13 +283,17 @@ Route::prefix('super-admin')
 | Short-Link Redirect (public)
 |--------------------------------------------------------------------------
 |
-| These two routes MUST be declared last (or have lower priority) to avoid
+| These routes MUST be declared last (or have lower priority) to avoid
 | shadowing named application routes. They catch any /{shortCode} requests
 | that haven't been handled by a more specific route above.
 |
 */
 Route::get('/{shortCode}', [RedirectController::class, 'redirect'])
     ->name('redirect')
+    ->where('shortCode', '[A-Za-z0-9_-]+');
+
+Route::get('/{shortCode}/info', [RedirectController::class, 'info'])
+    ->name('redirect.info')
     ->where('shortCode', '[A-Za-z0-9_-]+');
 
 Route::post('/{shortCode}/unlock', [RedirectController::class, 'unlock'])

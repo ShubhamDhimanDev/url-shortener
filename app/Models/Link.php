@@ -24,8 +24,12 @@ class Link extends Model
         'short_code',
         'destination_url',
         'title',
+        'seo_title',
         'description',
         'og_image',
+        'has_public_page',
+        'page_summary',
+        'questions',
         'password',
         'is_password_protected',
         'is_active',
@@ -52,6 +56,8 @@ class Link extends Model
         'is_active'                => 'boolean',
         'is_bot_protection_enabled'=> 'boolean',
         'is_spam_detected'         => 'boolean',
+        'has_public_page'          => 'boolean',
+        'questions'                => 'array',
         'expires_at'               => 'datetime',
         'clicks_count'             => 'integer',
         'unique_clicks_count'      => 'integer',
@@ -129,12 +135,35 @@ class Link extends Model
         return url('/' . $this->short_code);
     }
 
+    /** The public page about this link, for visitors, search engines and AI assistants. */
+    public function getPublicPageUrlAttribute(): string
+    {
+        return $this->short_url . '/info';
+    }
+
+    /** og_image holds a full web address, or a path on the public disk for an uploaded image. */
+    public function getOgImageUrlAttribute(): ?string
+    {
+        return $this->hasUploadedImage() ? asset('storage/' . $this->og_image) : $this->og_image;
+    }
+
     public function getIsExpiredAttribute(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    public function hasUploadedImage(): bool
+    {
+        return $this->og_image !== null && ! preg_match('#^https?://#i', $this->og_image);
+    }
+
+    /** Whether the owner chose how this link looks when it is shared. */
+    public function hasCustomPreview(): bool
+    {
+        return $this->seo_title || $this->description || $this->og_image;
+    }
 
     public function isAccessible(): bool
     {

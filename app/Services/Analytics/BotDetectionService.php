@@ -2,6 +2,8 @@
 
 namespace App\Services\Analytics;
 
+use Illuminate\Support\Str;
+
 class BotDetectionService
 {
     /**
@@ -39,5 +41,11 @@ class BotDetectionService
         }
 
         return ['is_bot' => false, 'bot_name' => null];
+    }
+
+    /** Whether the request comes from an app that is drawing the preview card of a shared link. */
+    public function isPreviewFetcher(string $userAgent): bool
+    {
+        return Str::contains($userAgent, config('bots.previews', []), ignoreCase: true);
     }
 }

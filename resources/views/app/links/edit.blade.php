@@ -6,7 +6,7 @@
 <div class="max-w-3xl">
     @php $features = \App\Services\FeatureService::for($team ?? auth()->user()); @endphp
 
-    <form method="POST" action="{{ route('app.links.update', $link->ulid) }}" class="space-y-5">
+    <form method="POST" action="{{ route('app.links.update', $link->ulid) }}" enctype="multipart/form-data" class="space-y-5">
         @csrf
         @method('PUT')
 
@@ -26,6 +26,8 @@
                 </x-app.field>
             </div>
         </x-app.card>
+
+        @include('app.links._preview-fields', ['link' => $link])
 
         @if($tags->isNotEmpty())
             <x-app.card title="Tags" icon="label">

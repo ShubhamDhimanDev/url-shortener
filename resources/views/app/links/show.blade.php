@@ -88,6 +88,8 @@
                 'Expires'        => $link->expires_at?->format('M j, Y, H:i') ?? 'Never',
                 'Password'       => $link->is_password_protected ? 'On' : 'Off',
                 'Bot protection' => $link->is_bot_protection_enabled ? 'On' : 'Off',
+                'Shared preview' => $link->hasCustomPreview() ? 'Custom' : 'From the long URL',
+                'Public page'    => $link->has_public_page ? 'On' : 'Off',
             ] as $term => $value)
                 <div>
                     <dt class="text-muted">{{ $term }}</dt>
@@ -95,6 +97,9 @@
                 </div>
             @endforeach
         </dl>
+        @if($link->has_public_page && ! $link->is_password_protected)
+            <p class="mt-5 text-sm"><a href="{{ $link->public_page_url }}" target="_blank" rel="noopener" class="link">Open the public page</a></p>
+        @endif
     </x-app.card>
 </div>
 @endsection
