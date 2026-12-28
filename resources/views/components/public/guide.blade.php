@@ -6,7 +6,8 @@
 
 @php
     $date   = \Illuminate\Support\Carbon::parse($updated);
-    $author = ['@type' => 'Organization', 'name' => config('app.name'), 'url' => \App\Support\PublicPages::url('home')];
+    $home   = \App\Support\PublicPages::url('home');
+    $author = ['@type' => 'Organization', 'name' => config('app.name'), 'url' => $home, 'logo' => $home . 'logo-512.png'];
 @endphp
 
 @push('head')

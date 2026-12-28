@@ -56,6 +56,7 @@ test('the structured data matches the plans and the questions on the page', func
 
     $app = collect($product['@graph'])->firstWhere('@type', 'WebApplication');
     expect(array_column($app['offers'], 'price', 'name'))->toEqual(['Free' => 0, 'Pro' => 499, 'Business' => 1499]);
+    expect($app['image'])->toBe('https://short.test/logo-512.png')->and(public_path('logo-512.png'))->toBeFile();
     expect($app)->not->toHaveKeys(['aggregateRating', 'review']);
 
     foreach ($faq['mainEntity'] as $question) {
