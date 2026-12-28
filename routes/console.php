@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ActivityLog;
+use App\Models\ErrorReport;
 use App\Services\ClaudeConnectionService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -33,8 +34,9 @@ Schedule::command('domains:renew-ssl')->weekly()->at('03:00')->withoutOverlappin
 Schedule::command('passport:purge')->dailyAt('03:30')->withoutOverlapping();
 Schedule::call(fn () => app(ClaudeConnectionService::class)->deleteUnusedClients())->dailyAt('03:30')->name('claude:delete-unused-clients')->withoutOverlapping();
 
-// Delete old entries of the activity log — runs once a day at 03:45.
+// Delete old entries of the activity log and old errors — runs once a day at 03:45.
 Schedule::call(fn () => ActivityLog::deleteOld())->dailyAt('03:45')->name('activity:delete-old')->withoutOverlapping();
+Schedule::call(fn () => ErrorReport::deleteOld())->dailyAt('03:45')->name('errors:delete-old')->withoutOverlapping();
 
 // Get the latest list of dangerous websites — runs once a day at 04:30.
 Schedule::command('links:update-threat-list')->dailyAt('04:30')->withoutOverlapping()->runInBackground();

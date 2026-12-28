@@ -3,6 +3,7 @@
 namespace App\Mcp;
 
 use App\Models\ActivityLog;
+use App\Models\ErrorReport;
 use App\Models\Invoice;
 use App\Models\Link;
 use App\Models\Plan;
@@ -25,6 +26,23 @@ class Describe
             // A super admin who was signed in as this customer.
             'signed_in_as' => $entry->properties['signed_in_as'] ?? null,
             'details' => $entry->isByClaude() ? $entry->properties : $entry->changeLines(),
+        ];
+    }
+
+    public static function error(ErrorReport $error): array
+    {
+        return [
+            'id'            => $error->ulid,
+            'type'          => $error->type,
+            'message'       => $error->message,
+            'location'      => $error->location,
+            'happened_in'   => $error->happened_in,
+            'times'         => $error->times,
+            // Background jobs that were given up. The others were tried again.
+            'failed_jobs'   => $error->failed_jobs,
+            'first_seen_at' => $error->first_seen_at?->toIso8601String(),
+            'last_seen_at'  => $error->last_seen_at?->toIso8601String(),
+            'solved_at'     => $error->solved_at?->toIso8601String(),
         ];
     }
 

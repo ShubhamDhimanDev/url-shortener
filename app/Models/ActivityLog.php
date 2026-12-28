@@ -30,6 +30,7 @@ class ActivityLog extends Model
         'plan'    => 'Plans',
         'billing' => 'Subscriptions and invoices',
         'setting' => 'Settings',
+        'error'   => 'Errors',
         'claude'  => 'Claude connector',
     ];
 

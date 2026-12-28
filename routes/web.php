@@ -23,6 +23,7 @@ use App\Http\Controllers\SuperAdmin\ActivityController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsController;
 use App\Http\Controllers\SuperAdmin\ClaudeController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdmin\ErrorController;
 use App\Http\Controllers\SuperAdmin\ImpersonationController;
 use App\Http\Controllers\SuperAdmin\InvoiceController as SuperAdminInvoiceController;
 use App\Http\Controllers\SuperAdmin\LinkController as SuperAdminLinkController;
@@ -342,6 +343,13 @@ Route::prefix('super-admin')
 
         // Activity log
         Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
+
+        // Errors of the app
+        Route::prefix('errors')->name('errors.')->group(function () {
+            Route::get('/',          [ErrorController::class, 'index'])->name('index');
+            Route::get('/{error}',   [ErrorController::class, 'show'])->name('show');
+            Route::patch('/{error}', [ErrorController::class, 'update'])->name('update');
+        });
 
         // Claude connector
         Route::get('/claude',                    [ClaudeController::class, 'index'])->name('claude.index');
