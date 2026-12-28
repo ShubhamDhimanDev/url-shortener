@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Subscriptions\StartFreePlanAction;
-use App\Events\Auth\UserRegistered;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
@@ -31,9 +30,6 @@ class RegisterController extends Controller
 
         // Everyone starts on their own. The Teams page has the upgrade to a team.
         $user->assignRole('individual');
-
-        // Fire event → queued WelcomeNotification and admin alert
-        UserRegistered::dispatch($user);
 
         // Trigger email verification send
         $user->trySendVerificationEmail();

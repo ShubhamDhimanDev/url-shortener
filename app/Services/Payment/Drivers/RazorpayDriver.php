@@ -4,8 +4,6 @@ namespace App\Services\Payment\Drivers;
 
 use App\Contracts\PaymentGatewayInterface;
 use App\Events\Subscriptions\PaymentFailed;
-use App\Events\Subscriptions\SubscriptionCancelled;
-use App\Events\Subscriptions\SubscriptionCreated;
 use App\Events\Subscriptions\SubscriptionRenewed;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -350,8 +348,6 @@ class RazorpayDriver implements PaymentGatewayInterface
             'current_period_start' => isset($entity['current_start']) ? \Carbon\Carbon::createFromTimestamp($entity['current_start']) : now(),
             'current_period_end'   => isset($entity['current_end']) ? \Carbon\Carbon::createFromTimestamp($entity['current_end']) : null,
         ]);
-
-        SubscriptionCreated::dispatch($subscription);
     }
 
     private function handleSubscriptionCharged(array $payload): void
@@ -368,13 +364,18 @@ class RazorpayDriver implements PaymentGatewayInterface
 
         $entity = $payload['payload']['subscription']['entity'];
 
+        // Leaving past_due already announces the renewal in SubscriptionObserver.
+        $announced = $subscription->status === 'past_due';
+
         $subscription->update([
             'status'               => 'active',
             'current_period_start' => isset($entity['current_start']) ? \Carbon\Carbon::createFromTimestamp($entity['current_start']) : now(),
             'current_period_end'   => isset($entity['current_end']) ? \Carbon\Carbon::createFromTimestamp($entity['current_end']) : null,
         ]);
 
-        SubscriptionRenewed::dispatch($subscription);
+        if (! $announced) {
+            SubscriptionRenewed::dispatch($subscription);
+        }
     }
 
     private function handleSubscriptionCancelled(array $payload): void
@@ -393,8 +394,6 @@ class RazorpayDriver implements PaymentGatewayInterface
             'status'       => 'cancelled',
             'cancelled_at' => now(),
         ]);
-
-        SubscriptionCancelled::dispatch($subscription);
     }
 
     private function handleSubscriptionCompleted(array $payload): void
