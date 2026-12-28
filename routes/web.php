@@ -220,6 +220,12 @@ Route::prefix('app')
         });
     });
 
+// Stop impersonating. Outside the super_admin group below, because at this point the
+// admin is signed in as the customer. The controller requires an impersonation session.
+Route::delete('/super-admin/impersonate', [ImpersonationController::class, 'stopImpersonating'])
+    ->middleware('auth')
+    ->name('super-admin.impersonate.stop');
+
 /*
 |--------------------------------------------------------------------------
 | Super Admin Panel
@@ -298,7 +304,6 @@ Route::prefix('super-admin')
 
         // Impersonation
         Route::post('/impersonate/{user}', [ImpersonationController::class, 'impersonate'])->name('impersonate');
-        Route::delete('/impersonate',      [ImpersonationController::class, 'stopImpersonating'])->name('impersonate.stop');
 
         // Settings
         Route::get('/settings',  [SuperAdminSettingsController::class, 'index'])->name('settings.index');
