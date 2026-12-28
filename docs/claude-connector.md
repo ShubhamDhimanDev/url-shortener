@@ -4,7 +4,7 @@ Claude can do what a super admin can do in the panel, through an MCP server at `
 
 ## Connect
 
-1. In Claude, open [the connector settings](https://claude.ai/customize/connectors) and add a custom connector with the address `https://url.insanedev.in/mcp`. Leave the client ID and secret empty.
+1. In Claude, open [the connector settings](https://claude.ai/customize/connectors) and add a custom connector with the address `https://url.insanedev.in/mcp`. Leave the client ID and secret empty. If Claude asks how to connect, choose **Sign in now** and **Register automatically**.
 2. Press **Connect**, sign in to this site as a super admin and press **Connect** on the page that opens.
 
 In Claude Code: `claude mcp add --transport http url-shortener https://url.insanedev.in/mcp`, then `/mcp` to sign in.
