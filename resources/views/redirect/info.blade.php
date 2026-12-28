@@ -7,6 +7,8 @@
 @if ($link->og_image_url)
     @section('image', $link->og_image_url)
     @section('image_alt', $link->seo_title)
+@else
+    @section('image', 'none')
 @endif
 
 @push('head')
