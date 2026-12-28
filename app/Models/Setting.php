@@ -44,6 +44,22 @@ class Setting extends Model
         return $setting;
     }
 
+    /** Saves a value as a super admin typed it, and keeps the type of an existing setting. */
+    public static function store(string $group, string $key, ?string $value): static
+    {
+        $setting = static::updateOrCreate(['group' => $group, 'key' => $key], ['value' => $value ?? '']);
+
+        setting_forget("{$group}.{$key}");
+
+        return $setting;
+    }
+
+    /** Whether the value is a password or key that must not be shown. */
+    public function isSecret(): bool
+    {
+        return (bool) preg_match('/password|secret|token|(^|_)key($|_)/i', $this->key);
+    }
+
     public function getCastedValue(): mixed
     {
         return match ($this->cast) {

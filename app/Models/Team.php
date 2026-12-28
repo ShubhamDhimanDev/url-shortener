@@ -93,6 +93,23 @@ class Team extends Model
             ->orWhereHas('members', fn ($q) => $q->where('user_id', $userId));
     }
 
+    /** The filters of the super admin's team list: search and status. */
+    public function scopeAdminFilter($query, array $filters)
+    {
+        if ($search = $filters['search'] ?? null) {
+            $query->where(fn ($q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('slug', 'like', "%{$search}%"));
+        }
+
+        match ($filters['status'] ?? null) {
+            'active'   => $query->whereNull('deleted_at')->where('is_active', true),
+            'inactive' => $query->where('is_active', false),
+            'deleted'  => $query->onlyTrashed(),
+            default    => null,
+        };
+    }
+
     // ─── Helpers ─────────────────────────────────────────────────────────────
     // activePlan(), onTrial(), subscribed(), feature(), features() — see HasSubscription.
 }

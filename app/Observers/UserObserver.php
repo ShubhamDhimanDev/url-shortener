@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Events\Auth\UserRegistered;
 use App\Models\User;
+use App\Services\ClaudeConnectionService;
 
 /**
  * Observe Eloquent lifecycle hooks on the User model.
@@ -11,7 +12,8 @@ use App\Models\User;
  * Responsibilities
  * - created : assign the default 'individual' role + fire UserRegistered
  * - updated : if the email address was changed, revoke email verification
- *             so the user must re-confirm their new address
+ *             so the user must re-confirm their new address;
+ *             if the password was changed, disconnect Claude
  */
 class UserObserver
 {
@@ -49,6 +51,11 @@ class UserObserver
      */
     public function updated(User $user): void
     {
+        // A new password also ends what the old one gave access to.
+        if ($user->wasChanged('password')) {
+            app(ClaudeConnectionService::class)->disconnectUser($user);
+        }
+
         $originalEmail = $user->getOriginal('email');
 
         if ($originalEmail !== null && $originalEmail !== $user->email) {

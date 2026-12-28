@@ -14,26 +14,10 @@ class InvoiceController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Invoice::with(['subscribable', 'plan', 'subscription']);
-
-        if ($status = $request->input('status')) {
-            $query->where('status', $status);
-        }
-
-        if ($gateway = $request->input('gateway')) {
-            $query->where('gateway', $gateway);
-        }
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('gateway_invoice_id', 'like', "%{$search}%")
-                  ->orWhere('gateway_payment_id', 'like', "%{$search}%")
-                  ->orWhere('ulid', $search);
-            });
-        }
+        $query = Invoice::with(['subscribable', 'plan', 'subscription'])->adminFilter($request->all());
 
         $invoices  = $query->latest()->paginate(25)->withQueryString();
-        $statuses  = ['draft', 'open', 'paid', 'void', 'uncollectible'];
+        $statuses  = Invoice::STATUSES;
         $gateways  = Invoice::distinct()->pluck('gateway')->filter();
 
         return view('super-admin.invoices.index', compact('invoices', 'statuses', 'gateways'));
@@ -58,10 +42,7 @@ class InvoiceController extends Controller
 
     public function void(Invoice $invoice): RedirectResponse
     {
-        abort_if($invoice->status === 'void', 422, 'Invoice is already voided.');
-        abort_if($invoice->status === 'paid', 422, 'Cannot void a paid invoice. Issue a refund instead.');
-
-        $invoice->update(['status' => 'void']);
+        $invoice->void();
 
         return back()->with('success', 'Invoice voided successfully.');
     }

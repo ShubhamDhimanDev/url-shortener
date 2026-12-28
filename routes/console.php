@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ClaudeConnectionService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -26,6 +27,10 @@ Schedule::command('subscriptions:sync')->dailyAt('02:00')->withoutOverlapping()-
 
 // Renew SSL certificates for custom domains expiring within 30 days — runs weekly at 03:00.
 Schedule::command('domains:renew-ssl')->weekly()->at('03:00')->withoutOverlapping()->runInBackground();
+
+// Clean up after the Claude connector: ended sign-ins, and registrations that nobody finished — runs once a day at 03:30.
+Schedule::command('passport:purge')->dailyAt('03:30')->withoutOverlapping();
+Schedule::call(fn () => app(ClaudeConnectionService::class)->deleteUnusedClients())->dailyAt('03:30')->name('claude:delete-unused-clients')->withoutOverlapping();
 
 // Get the latest list of dangerous websites — runs once a day at 04:30.
 Schedule::command('links:update-threat-list')->dailyAt('04:30')->withoutOverlapping()->runInBackground();

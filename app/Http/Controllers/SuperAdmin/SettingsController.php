@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SuperAdmin\UpdateSettingsRequest;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -36,13 +35,7 @@ class SettingsController extends Controller
     {
         foreach ($request->validated()['settings'] as $group => $keys) {
             foreach ($keys as $key => $value) {
-                Setting::updateOrCreate(
-                    ['group' => $group, 'key' => $key],
-                    ['value' => $value ?? '']
-                );
-
-                // Bust the individual setting cache.
-                Cache::forget("setting:{$group}.{$key}");
+                Setting::store($group, $key, $value);
             }
         }
 

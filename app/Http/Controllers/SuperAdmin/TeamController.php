@@ -15,22 +15,8 @@ class TeamController extends Controller
     {
         $query = Team::with(['owner', 'subscription.plan'])
             ->withTrashed()
-            ->withCount('members');
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('slug', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->input('status') === 'active') {
-            $query->whereNull('deleted_at')->where('is_active', true);
-        } elseif ($request->input('status') === 'inactive') {
-            $query->where('is_active', false);
-        } elseif ($request->input('status') === 'deleted') {
-            $query->onlyTrashed();
-        }
+            ->withCount('members')
+            ->adminFilter($request->all());
 
         $teams = $query->latest()->paginate(25)->withQueryString();
 

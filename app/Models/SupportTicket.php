@@ -30,6 +30,8 @@ class SupportTicket extends Model
 
     public const CLOSED = 'closed';
 
+    public const STATUSES = [self::OPEN, self::ANSWERED, self::CLOSED];
+
     protected $fillable = ['ulid', 'user_id', 'link_id', 'topic', 'subject', 'url', 'status'];
 
     // ─── Relationships ───────────────────────────────────────────────────────
@@ -47,6 +49,16 @@ class SupportTicket extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(SupportTicketMessage::class)->oldest('id');
+    }
+
+    // ─── Scopes ──────────────────────────────────────────────────────────────
+
+    /** The super admin's ticket list. Tickets that wait for an answer come first. */
+    public function scopeAdminList($query, ?string $status = null)
+    {
+        $query->when(in_array($status, self::STATUSES, true), fn ($q) => $q->where('status', $status))
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [self::OPEN])
+            ->latest('updated_at');
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────

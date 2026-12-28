@@ -12,11 +12,16 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
-    use HasFactory, Notifiable, HasRoles, HasUlid, HasSubscription, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, HasUlid, HasSubscription, SoftDeletes;
+
+    /** Roles belong to the website's guard, also in requests from Claude, which use another one. */
+    protected string $guard_name = 'web';
 
     protected $fillable = [
         'ulid',
@@ -105,6 +110,31 @@ class User extends Authenticatable implements MustVerifyEmail
         return $query->whereHas('teamMemberships', fn ($q) => $q->where('team_id', $teamId));
     }
 
+    /** The filters of the super admin's user list: search, role, status and plan_id. */
+    public function scopeAdminFilter($query, array $filters)
+    {
+        if ($search = $filters['search'] ?? null) {
+            $query->where(fn ($q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%"));
+        }
+
+        if ($role = $filters['role'] ?? null) {
+            $query->role($role);
+        }
+
+        match ($filters['status'] ?? null) {
+            'active'   => $query->whereNull('deleted_at')->where('is_active', true),
+            'inactive' => $query->where('is_active', false),
+            'deleted'  => $query->onlyTrashed(),
+            default    => null,
+        };
+
+        if ($planId = $filters['plan_id'] ?? null) {
+            $query->whereHas('subscription', fn ($q) => $q->where('plan_id', $planId));
+        }
+    }
+
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
     /**
@@ -121,6 +151,19 @@ class User extends Authenticatable implements MustVerifyEmail
 
             return false;
         }
+    }
+
+    public function deleteAsAdmin(): void
+    {
+        abort_if($this->hasRole('super_admin'), 403, 'Cannot delete a super admin.');
+
+        $this->delete();
+    }
+
+    /** Checked on every request from Claude, so losing the role or being suspended cuts it off at once. */
+    public function canConnectClaude(): bool
+    {
+        return $this->is_active && $this->hasRole('super_admin');
     }
 
     public function isImpersonating(): bool

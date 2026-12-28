@@ -19,22 +19,7 @@ class LinkController extends Controller
 
     public function index(Request $request): View
     {
-        $query = Link::with(['user', 'domain']);
-
-        if ($search = $request->input('search')) {
-            // A reported link is usually pasted as a whole address, so its last part is tried as the code.
-            $code = basename(rtrim($search, '/'));
-
-            $query->where(fn ($q) => $q
-                ->where('short_code', $code)
-                ->orWhere('destination_url', 'like', "%{$search}%")
-                ->orWhereHas('user', fn ($user) => $user->where('email', 'like', "%{$search}%"))
-            );
-        }
-
-        if ($request->input('status') === 'blocked') {
-            $query->where('is_spam_detected', true);
-        }
+        $query = Link::with(['user', 'domain'])->adminFilter($request->all());
 
         return view('super-admin.links.index', [
             'links'     => $query->latest()->paginate(25)->withQueryString(),

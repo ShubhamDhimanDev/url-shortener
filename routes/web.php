@@ -20,6 +20,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsController;
+use App\Http\Controllers\SuperAdmin\ClaudeController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\ImpersonationController;
 use App\Http\Controllers\SuperAdmin\InvoiceController as SuperAdminInvoiceController;
@@ -330,6 +331,10 @@ Route::prefix('super-admin')
         // Settings
         Route::get('/settings',  [SuperAdminSettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings',  [SuperAdminSettingsController::class, 'update'])->name('settings.update');
+
+        // Claude connector
+        Route::get('/claude',                    [ClaudeController::class, 'index'])->name('claude.index');
+        Route::delete('/claude/{connection}',    [ClaudeController::class, 'disconnect'])->name('claude.disconnect');
 
         // Analytics
         Route::get('/analytics', [SuperAdminAnalyticsController::class, 'index'])->name('analytics.index');
