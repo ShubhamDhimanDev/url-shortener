@@ -6,7 +6,9 @@
     <title>@yield('title', 'Sign in') | {{ config('app.name') }}</title>
     @stack('styles')
 </head>
-<body class="overflow-x-hidden">
+<body>
+    {{-- The images stick out of the card, so this clips them at the edge of the screen. --}}
+    <div class="overflow-hidden">
     <main class="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
         <a href="{{ route('home') }}" class="mb-7 self-center rounded-xl"><x-ui.logo /></a>
 
@@ -30,6 +32,7 @@
             <div class="relative mt-6 text-center text-sm">@yield('footer')</div>
         @endif
     </main>
+    </div>
 
     @stack('scripts')
 </body>

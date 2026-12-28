@@ -1,979 +1,286 @@
-<!DOCTYPE html>
-<html class="dark scroll-smooth" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ config('app.name') }} — Shorten, Track & Grow</title>
-    <meta name="description" content="The most powerful URL shortener for teams and individuals. Custom domains, deep analytics, QR codes, and more." />
+@extends('layouts.public')
 
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+@section('title', 'Short links, QR codes and click analytics')
+@section('description', 'Shorten links, choose your own slug, see where clicks come from, and share links from your own domain or with your team.')
 
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary":          "#9a28eb",
-                        "accent-pink":      "#CC66DA",
-                        "background-dark":  "#000000",
-                        "card-dark":        "#0a0a0a",
-                        "border-dark":      "#1f1f1f",
-                    },
-                    fontFamily: { sans: ["Inter", "sans-serif"] },
-                    animation: {
-                        "fade-up":    "fadeUp 0.6s ease forwards",
-                        "pulse-slow": "pulse 4s cubic-bezier(0.4,0,0.6,1) infinite",
-                        "spin-slow":  "spin 12s linear infinite",
-                        "float":      "float 6s ease-in-out infinite",
-                    },
-                    keyframes: {
-                        fadeUp: { "0%": { opacity: "0", transform: "translateY(24px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
-                        float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-12px)" } },
-                    },
-                },
-            },
-        };
-    </script>
+@php
+    $host = parse_url(config('app.url'), PHP_URL_HOST);
+    $featuresUrl = Route::has('features') ? route('features') : null;
 
-    <style>
-        body { font-family: 'Inter', sans-serif; background: #000; }
+    $features = [
+        ['bar_chart', 'tone-amber', 'Click analytics', 'Total and unique clicks, countries, devices, browsers and referrers, for any date range.'],
+        ['edit', 'tone-violet', 'Your own slug', 'Pick a readable ending, or let us generate a six-character one.'],
+        ['language', 'tone-blue', 'Custom domains', 'Share links from a domain you own. We request the SSL certificate for you.'],
+        ['qr_code_2', 'tone-teal', 'QR codes', 'Make a QR code for any link, in your own colours.'],
+    ];
 
-        /* ── Gradient text ── */
-        .grad-text {
-            background: linear-gradient(135deg, #fff 0%, #CC66DA 45%, #9a28eb 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .grad-text-subtle {
-            background: linear-gradient(135deg, #9a28eb 0%, #CC66DA 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+    $linkOptions = [
+        ['lock', 'Password', 'Asked before the redirect'],
+        ['event_busy', 'Expiry date', 'The link stops that day'],
+        ['sell', 'UTM tags', 'Added to the address'],
+        ['smart_toy', 'Bot filtering', 'Known bots not counted'],
+        ['ads_click', 'Meta Pixel', 'Loads before the redirect'],
+        ['code', 'Google tag', 'Loads before the redirect'],
+    ];
 
-        /* ── Glass card ── */
-        .glass  { background: rgba(10,10,10,0.7); backdrop-filter: blur(16px); border: 1px solid #1f1f1f; }
-        .glass-hover:hover { border-color: rgba(154,40,235,0.4); box-shadow: 0 0 30px rgba(154,40,235,0.08); }
+    $steps = [
+        ['person_add', 'Create an account', 'Sign up on your own or as a team, and confirm your email.'],
+        ['add_link', 'Shorten a link', 'Paste the long URL, and pick a slug if you want one.'],
+        ['insights', 'See the clicks', 'Share it, then open the link’s analytics page.'],
+    ];
 
-        /* ── Grid background pattern ── */
-        .grid-bg {
-            background-image:
-                linear-gradient(rgba(154,40,235,0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(154,40,235,0.04) 1px, transparent 1px);
-            background-size: 48px 48px;
-        }
+    $faqs = [
+        ['Is there a free plan?', 'Yes. You can create an account and shorten links without giving a card.'],
+        ['Can I use my own domain?', 'Yes. Add the domain, create the DNS records we show you, and verify it. We then request an SSL certificate from Let’s Encrypt.'],
+        ['What do you record when someone clicks?', 'The time, IP address, approximate location, device, browser, operating system and referring page.', ['The privacy policy has the details', route('privacy')]],
+        ['Are bots counted?', 'Clicks from bots we recognise are left out of your numbers. No bot filter catches everything.'],
+        ['How do teams work?', 'Create a team, add people who already have an account, and switch to the team to work on its links together.'],
+        ['Is there an API?', 'Not at the moment.'],
+    ];
+@endphp
 
-        /* ── Glow backgrounds ── */
-        .hero-glow {
-            background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(154,40,235,0.18) 0%, transparent 70%);
-        }
-        .section-glow-left  { background: radial-gradient(ellipse 60% 60% at -10% 50%, rgba(154,40,235,0.1) 0%, transparent 70%); }
-        .section-glow-right { background: radial-gradient(ellipse 60% 60% at 110% 50%, rgba(204,102,218,0.1) 0%, transparent 70%); }
+@section('content')
+<div class="shell">
 
-        /* ── Feature icon gradient ── */
-        .icon-grad { background: linear-gradient(135deg, rgba(154,40,235,0.2) 0%, rgba(204,102,218,0.1) 100%); }
+    {{-- ── Hero ── --}}
+    <section class="panel grid grid-cols-[minmax(0,1fr)] items-center gap-8 overflow-hidden lg:grid-cols-[1.05fr_1fr] lg:py-6">
+        <div>
+            <p class="eyebrow">Link shortener</p>
+            <h1 class="h-display mt-3">Short links <span class="text-gradient block pb-1">you can measure.</span></h1>
+            <p class="mt-4 max-w-[30rem] text-lg leading-relaxed">Turn long URLs into short ones, see where the clicks come from, and share them from your own domain, on your own or with a team.</p>
 
-        /* ── Primary button ── */
-        .btn-primary {
-            background: linear-gradient(135deg, #9a28eb 0%, #CC66DA 100%);
-            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
-        }
-        .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 8px 32px rgba(154,40,235,0.35); }
+            <div class="mt-7 flex flex-wrap gap-3">
+                <a href="{{ route('register') }}" class="btn btn-dark">Create a free account <x-ui.icon name="arrow_outward" /></a>
+                <a href="{{ $featuresUrl ?? '#features' }}" class="btn btn-light">See the features</a>
+            </div>
+            <p class="mt-3 text-sm text-muted">No card needed</p>
 
-        /* ── Outline button ── */
-        .btn-outline {
-            border: 1px solid #1f1f1f;
-            background: rgba(255,255,255,0.03);
-            transition: border-color 0.2s, background 0.2s, transform 0.2s;
-        }
-        .btn-outline:hover { border-color: rgba(154,40,235,0.5); background: rgba(154,40,235,0.06); transform: translateY(-1px); }
-
-        /* ── Ticker strip ── */
-        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-        .ticker-inner { animation: ticker 28s linear infinite; }
-
-        /* ── stat counter shimmer ── */
-        .shimmer-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(90deg, transparent 0%, rgba(154,40,235,0.06) 50%, transparent 100%);
-            animation: shimmer 3s ease-in-out infinite;
-        }
-        @keyframes shimmer { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
-
-        /* ── Code block ── */
-        .code-block {
-            background: #050505;
-            border: 1px solid #1a1a1a;
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
-        }
-
-        /* ── Pricing card popular ── */
-        .popular-ring { box-shadow: 0 0 0 2px #9a28eb, 0 0 40px rgba(154,40,235,0.2); }
-
-        /* ── Nav blur ── */
-        .nav-blur { background: rgba(0,0,0,0.7); backdrop-filter: blur(20px); border-bottom: 1px solid #111; }
-
-        /* ── FAQ ── */
-        [x-cloak] { display: none !important; }
-
-        /* ── Scroll indicators ── */
-        .scroll-dot { transition: all 0.3s; }
-
-        /* ── Animated border ── */
-        .animated-border {
-            position: relative;
-        }
-        .animated-border::before {
-            content: '';
-            position: absolute;
-            inset: -1px;
-            border-radius: inherit;
-            padding: 1px;
-            background: linear-gradient(135deg, #9a28eb, #CC66DA, #9a28eb);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            background-size: 200% 200%;
-            animation: border-anim 4s linear infinite;
-        }
-        @keyframes border-anim { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-
-        /* Feature showcase tabs */
-        .feature-tab-active {
-            background: rgba(154,40,235,0.15);
-            border-color: rgba(154,40,235,0.5);
-            color: #CC66DA;
-        }
-
-        /* ── Link card mockup ── */
-        .link-row:hover { background: rgba(154,40,235,0.05); }
-    </style>
-</head>
-<body class="text-slate-100 overflow-x-hidden">
-
-    {{-- ════════════════════════════════════════════════════════════
-         NAVIGATION
-    ════════════════════════════════════════════════════════════ --}}
-    <nav x-data="{ open: false }" class="fixed top-0 inset-x-0 z-50 nav-blur">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-
-                {{-- Logo --}}
-                <a href="/" class="flex items-center gap-2.5">
-                    <div class="size-8 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/30">
-                        <span class="material-symbols-outlined !text-xl">link</span>
-                    </div>
-                    <span class="text-sm font-bold tracking-tight text-white">{{ config('app.name') }}</span>
-                </a>
-
-                {{-- Desktop nav --}}
-                <div class="hidden md:flex items-center gap-6 text-sm text-slate-400">
-                    <a href="#features"  class="hover:text-white transition-colors">Features</a>
-                    <a href="#analytics" class="hover:text-white transition-colors">Analytics</a>
-                    <a href="#pricing"   class="hover:text-white transition-colors">Pricing</a>
-                    <a href="#faq"       class="hover:text-white transition-colors">FAQ</a>
-                </div>
-
-                {{-- CTA --}}
-                <div class="hidden md:flex items-center gap-3">
-                    <a href="{{ route('login') }}"    class="text-sm text-slate-400 hover:text-white transition-colors px-3 py-1.5">Sign in</a>
-                    <a href="{{ route('register') }}" class="btn-primary text-white text-sm font-medium px-4 py-2 rounded-lg">Get Started Free</a>
-                </div>
-
-                {{-- Mobile burger --}}
-                <button @click="open=!open" class="md:hidden text-slate-400 hover:text-white">
-                    <span class="material-symbols-outlined" x-text="open ? 'close' : 'menu'">menu</span>
-                </button>
+            <div class="mt-9 max-w-[30rem]">
+                <p class="text-sm text-muted">Before and after</p>
+                <p class="mt-1.5 truncate text-muted line-through decoration-accent-soft/70">https://shop.example.com/collections/spring?ref=newsletter&amp;id=48213</p>
+                <p class="mt-1 text-lg font-semibold text-ink">{{ $host }}<span class="text-accent">/spring</span></p>
             </div>
         </div>
 
-        {{-- Mobile menu --}}
-        <div x-show="open" x-cloak x-transition class="md:hidden border-t border-white/5 bg-black/95 px-4 py-4 space-y-3">
-            <a href="#features"  @click="open=false" class="block text-sm text-slate-400 hover:text-white py-1.5">Features</a>
-            <a href="#analytics" @click="open=false" class="block text-sm text-slate-400 hover:text-white py-1.5">Analytics</a>
-            <a href="#pricing"   @click="open=false" class="block text-sm text-slate-400 hover:text-white py-1.5">Pricing</a>
-            <a href="#faq"       @click="open=false" class="block text-sm text-slate-400 hover:text-white py-1.5">FAQ</a>
-            <div class="pt-2 flex flex-col gap-2">
-                <a href="{{ route('login') }}"    class="block text-center text-sm btn-outline text-slate-300 px-4 py-2.5 rounded-lg">Sign in</a>
-                <a href="{{ route('register') }}" class="block text-center btn-primary text-white text-sm font-medium px-4 py-2.5 rounded-lg">Get Started Free</a>
-            </div>
-        </div>
-    </nav>
+        <div class="relative mx-auto aspect-square w-full max-w-[32rem]">
+            <div class="hero-frame"></div>
+            <img src="{{ Vite::asset('resources/images/chain.webp') }}" alt="" width="900" height="900" fetchpriority="high" class="drift absolute inset-0 size-full scale-110 drop-shadow-[0_30px_30px_rgb(84_66_170/0.35)]" />
 
-
-    {{-- ════════════════════════════════════════════════════════════
-         HERO
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-16 overflow-hidden grid-bg">
-
-        {{-- Ambient glow --}}
-        <div class="hero-glow absolute inset-0 pointer-events-none"></div>
-
-        {{-- Floating orbs --}}
-        <div class="absolute top-1/4 -left-32 size-64 rounded-full bg-primary/10 blur-3xl animate-pulse-slow pointer-events-none"></div>
-        <div class="absolute bottom-1/4 -right-32 size-80 rounded-full bg-accent-pink/8 blur-3xl animate-pulse-slow pointer-events-none" style="animation-delay:2s"></div>
-
-        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-
-            {{-- Badge --}}
-            <div class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full glass border border-primary/20 text-primary mb-6 animate-fade-up">
-                <span class="size-1.5 rounded-full bg-primary animate-ping inline-block"></span>
-                Now with AI-powered link insights
+            <div class="glass-float drift-slow absolute top-[7%] right-0 w-29 p-3 text-center sm:w-34 sm:p-3.5">
+                <img src="{{ Vite::asset('resources/images/qr.svg') }}" alt="QR code that opens {{ $host }}" width="200" height="200" class="w-full rounded-md bg-white p-1.5" />
+                <p class="mt-2 text-xs text-ink">Opens this site</p>
             </div>
 
-            {{-- Headline --}}
-            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mb-6 animate-fade-up" style="animation-delay:0.1s">
-                Short links that
-                <span class="grad-text block">work smarter.</span>
-            </h1>
-
-            <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-400 leading-relaxed mb-8 animate-fade-up" style="animation-delay:0.2s">
-                Shorten URLs, track every click with deep analytics, generate QR codes, add custom domains, and collaborate with your team — all in one place.
-            </p>
-
-            {{-- CTA row --}}
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12 animate-fade-up" style="animation-delay:0.3s">
-                <a href="{{ route('register') }}" class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 text-white font-semibold px-7 py-3.5 rounded-xl text-sm">
-                    <span class="material-symbols-outlined !text-base">rocket_launch</span>
-                    Start for free — no card needed
-                </a>
-                <a href="#features" class="btn-outline w-full sm:w-auto inline-flex items-center justify-center gap-2 text-slate-300 font-medium px-6 py-3.5 rounded-xl text-sm">
-                    <span class="material-symbols-outlined !text-base">play_circle</span>
-                    See how it works
-                </a>
+            <div class="glass-float absolute right-0 bottom-[7%] w-40 p-3.5 sm:w-48 sm:p-4">
+                <p class="text-xs">Clicks this week</p>
+                <p class="text-xl font-semibold text-ink">248</p>
+                <svg viewBox="0 0 160 44" class="mt-1 w-full overflow-visible" fill="none" aria-hidden="true">
+                    <path d="M2 40C16 38 20 29 34 31s16 7 30 3 14-14 28-12 16 7 30 1 18-14 34-20" stroke="url(#line)" stroke-width="2.5" stroke-linecap="round" />
+                    <circle cx="156" cy="3" r="3.5" fill="#6f93f5" />
+                    <defs><linearGradient id="line"><stop stop-color="#a779f7" /><stop offset="1" stop-color="#6f93f5" /></linearGradient></defs>
+                </svg>
+                <p class="mt-2 text-xs text-muted">Example data</p>
             </div>
 
-            {{-- Social proof --}}
-            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 animate-fade-up" style="animation-delay:0.4s">
-                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined !text-sm text-green-500">check_circle</span> No credit card required</span>
-                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined !text-sm text-green-500">check_circle</span> Free plan forever</span>
-                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined !text-sm text-green-500">check_circle</span> 5-minute setup</span>
-            </div>
-
-            {{-- Hero mockup ── dashboard preview ── --}}
-            <div class="mt-16 relative animate-fade-up" style="animation-delay:0.5s">
-                {{-- Glow behind mockup --}}
-                <div class="absolute -inset-4 bg-gradient-to-b from-primary/10 to-transparent rounded-3xl blur-2xl pointer-events-none"></div>
-
-                <div class="relative glass rounded-2xl overflow-hidden border border-white/5 shadow-2xl shadow-black max-w-4xl mx-auto">
-                    {{-- Fake browser bar --}}
-                    <div class="flex items-center gap-2 px-4 py-3 bg-card-dark border-b border-border-dark">
-                        <span class="size-3 rounded-full bg-red-500/70"></span>
-                        <span class="size-3 rounded-full bg-yellow-500/70"></span>
-                        <span class="size-3 rounded-full bg-green-500/70"></span>
-                        <div class="flex-1 mx-4 max-w-xs bg-black/50 rounded px-3 py-0.5 text-[11px] text-slate-500">app.{{ strtolower(config('app.name')) }}.io/dashboard</div>
-                    </div>
-
-                    {{-- Mock dashboard --}}
-                    <div class="p-4 sm:p-6 bg-card-dark/50">
-
-                        {{-- Stats row --}}
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                            @php
-                                $stats = [
-                                    ['label'=>'Total Links',   'value'=>'1,284',  'icon'=>'link',        'color'=>'text-primary'],
-                                    ['label'=>'Clicks Today',  'value'=>'8,492',  'icon'=>'ads_click',   'color'=>'text-accent-pink'],
-                                    ['label'=>'Domains',       'value'=>'12',     'icon'=>'language',    'color'=>'text-blue-400'],
-                                    ['label'=>'Conversion',    'value'=>'3.2%',   'icon'=>'trending_up', 'color'=>'text-emerald-400'],
-                                ];
-                            @endphp
-                            @foreach($stats as $stat)
-                            <div class="glass rounded-xl p-3 relative overflow-hidden shimmer-card">
-                                <div class="flex items-center gap-2 mb-1.5">
-                                    <span class="material-symbols-outlined !text-base {{ $stat['color'] }}">{{ $stat['icon'] }}</span>
-                                    <span class="text-[11px] text-slate-500">{{ $stat['label'] }}</span>
-                                </div>
-                                <p class="text-lg font-bold text-white">{{ $stat['value'] }}</p>
-                            </div>
-                            @endforeach
-                        </div>
-
-                        {{-- Link table mock --}}
-                        <div class="glass rounded-xl overflow-hidden">
-                            <div class="px-4 py-2.5 border-b border-border-dark flex items-center justify-between">
-                                <span class="text-xs font-semibold text-slate-300">Recent Links</span>
-                                <div class="flex gap-1.5">
-                                    <div class="h-1.5 w-12 rounded-full bg-primary/30"></div>
-                                    <div class="h-1.5 w-8 rounded-full bg-border-dark"></div>
-                                </div>
-                            </div>
-                            @php
-                                $mockLinks = [
-                                    ['code'=>'promo24',   'dest'=>'campaign-landing-page.io/summer',     'clicks'=>'4.2k', 'badge'=>'Active',   'color'=>'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'],
-                                    ['code'=>'docs',      'dest'=>'documentation.myproduct.com/getting…', 'clicks'=>'1.8k', 'badge'=>'Active',   'color'=>'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'],
-                                    ['code'=>'yt-launch', 'dest'=>'youtube.com/watch?v=xXxXxXxX',        'clicks'=>'920',  'badge'=>'Expired',  'color'=>'bg-slate-500/10 text-slate-400 border-slate-500/20'],
-                                ];
-                            @endphp
-                            @foreach($mockLinks as $link)
-                            <div class="flex items-center gap-3 px-4 py-3 border-b border-border-dark/50 link-row transition-colors">
-                                <div class="size-7 rounded-lg icon-grad flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined !text-sm text-primary">link</span>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-xs font-semibold text-white truncate">lnk.io/<span class="text-primary">{{ $link['code'] }}</span></p>
-                                    <p class="text-[10px] text-slate-500 truncate">{{ $link['dest'] }}</p>
-                                </div>
-                                <div class="hidden sm:flex items-center gap-3 shrink-0">
-                                    <span class="text-xs text-slate-300 font-medium">{{ $link['clicks'] }}</span>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full border {{ $link['color'] }}">{{ $link['badge'] }}</span>
-                                </div>
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
+            <div class="glass-float drift absolute bottom-[24%] left-0 grid size-16 place-items-center rounded-full text-accent sm:size-19">
+                <x-ui.icon name="link" class="text-3xl!" />
             </div>
         </div>
     </section>
 
+    {{-- ── Who it is for ── --}}
+    <section class="panel grid gap-8 lg:grid-cols-2 lg:gap-16">
+        <div>
+            <p class="eyebrow">What it does</p>
+            <h2 class="h-section mt-2">One place for the links you share</h2>
+            <ul class="glass mt-6 grid gap-5 p-5 sm:grid-cols-3" data-reveal>
+                @foreach ([['person', 'Solo', 'Your own workspace'], ['groups', 'Team', 'Shared links and roles'], ['language', 'Branded', 'Links on your domain']] as [$icon, $name, $text])
+                    <li>
+                        <x-ui.icon :name="$icon" class="text-accent" />
+                        <p class="h-card mt-1">{{ $name }}</p>
+                        <p class="text-sm text-muted">{{ $text }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+        <div class="self-center">
+            <p class="max-w-[32rem] text-lg leading-relaxed">Keep a team’s links in one place and give people the admin or member role, or work alone in your own space. Every link has <strong class="font-medium text-ink">its own analytics page.</strong></p>
+            <a href="{{ route('register') }}" class="btn btn-light mt-6">Create a free account <x-ui.icon name="arrow_outward" /></a>
+        </div>
+    </section>
 
-    {{-- ════════════════════════════════════════════════════════════
-         TICKER STRIP
-    ════════════════════════════════════════════════════════════ --}}
-    <div class="border-y border-border-dark overflow-hidden py-3.5 bg-card-dark/40">
-        <div class="ticker-inner flex whitespace-nowrap">
-            @php
-                $items = [
-                    '⚡ Lightning Fast Redirects',
-                    '🔐 Password Protected Links',
-                    '🌍 Real-time Geo Analytics',
-                    '📱 QR Code Generation',
-                    '🎯 UTM Campaign Tracking',
-                    '👥 Team Collaboration',
-                    '🚀 Custom Domains',
-                    '🤖 Bot Detection',
-                    '📊 Click Heatmaps',
-                    '🔗 Bulk Link Import',
-                    '💳 Flexible Plans',
-                    '🛡️ Spam Detection',
-                ];
-                $doubled = array_merge($items, $items);
-            @endphp
-            @foreach($doubled as $item)
-            <span class="text-xs text-slate-500 mx-6">{{ $item }}</span>
+    {{-- ── Features ── --}}
+    <section id="features" class="panel">
+        <img src="{{ Vite::asset('resources/images/orb.webp') }}" alt="" width="400" height="400" loading="lazy" class="drift pointer-events-none absolute top-0 -right-14 hidden size-44 xl:block" />
+
+        <p class="eyebrow">Features</p>
+        <h2 class="h-section mt-2">Know what happens after you share</h2>
+
+        <div class="relative mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+            @foreach ($features as [$icon, $tone, $name, $text])
+                <a href="{{ $featuresUrl ?? route('register') }}" class="glass glass-link flex flex-col p-5">
+                    <span class="icon-tile {{ $tone }}"><x-ui.icon :name="$icon" /></span>
+                    <h3 class="h-card mt-5">{{ $name }}</h3>
+                    <p class="mt-1.5 text-[0.9375rem] leading-relaxed">{{ $text }}</p>
+                    <x-ui.icon name="arrow_outward" class="mt-auto self-end pt-3 text-xl! text-ink" />
+                </a>
             @endforeach
         </div>
-    </div>
-
-
-    {{-- ════════════════════════════════════════════════════════════
-         STATS SECTION
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 relative section-glow-left">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                @php
-                    $bigStats = [
-                        ['num'=>'50M+',   'label'=>'Links shortened',        'icon'=>'link',          'desc'=>'across all users'],
-                        ['num'=>'2.4B+',  'label'=>'Clicks tracked',         'icon'=>'ads_click',     'desc'=>'and counting'],
-                        ['num'=>'180+',   'label'=>'Countries reached',       'icon'=>'public',        'desc'=>'globally'],
-                        ['num'=>'99.9%',  'label'=>'Uptime SLA',             'icon'=>'verified',      'desc'=>'guaranteed'],
-                    ];
-                @endphp
-                @foreach($bigStats as $s)
-                <div class="glass glass-hover rounded-2xl p-6 text-center transition-all duration-300 relative overflow-hidden group">
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <span class="material-symbols-outlined !text-2xl grad-text-subtle mb-3 block">{{ $s['icon'] }}</span>
-                    <p class="text-3xl sm:text-4xl font-black grad-text-subtle mb-1">{{ $s['num'] }}</p>
-                    <p class="text-sm font-semibold text-slate-200 mb-0.5">{{ $s['label'] }}</p>
-                    <p class="text-xs text-slate-500">{{ $s['desc'] }}</p>
-                </div>
-                @endforeach
-            </div>
-        </div>
     </section>
 
+    {{-- ── Options on a link ── --}}
+    <section class="panel">
+        <p class="eyebrow">Link options</p>
+        <h2 class="h-section mt-2">Set on each link, only when you need it</h2>
+        <p class="mt-2">Some of these come with a paid plan.</p>
 
-    {{-- ════════════════════════════════════════════════════════════
-         FEATURES GRID
-    ════════════════════════════════════════════════════════════ --}}
-    <section id="features" class="py-24 relative grid-bg">
-        <div class="absolute inset-0 section-glow-right pointer-events-none"></div>
+        <ul class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4" data-reveal-group>
+            @foreach ($linkOptions as [$icon, $name, $text])
+                <li class="glass px-3 py-5 text-center">
+                    <x-ui.icon :name="$icon" class="text-3xl! text-accent" />
+                    <p class="h-card mt-2">{{ $name }}</p>
+                    <p class="mt-0.5 text-[0.8125rem] text-muted">{{ $text }}</p>
+                </li>
+            @endforeach
+        </ul>
+    </section>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-
-            {{-- Header --}}
-            <div class="text-center mb-16">
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">Everything you need</span>
-                <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-4">
-                    Not just a shortener.<br>
-                    <span class="grad-text">A growth engine.</span>
-                </h2>
-                <p class="max-w-xl mx-auto text-slate-400 text-base">Every feature is crafted to help you understand, optimize, and grow your traffic.</p>
+    {{-- ── A look inside ── --}}
+    <section class="panel">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="eyebrow">A look inside</p>
+                <h2 class="h-section mt-2">What you work with</h2>
             </div>
+            <p class="text-sm text-muted">Illustrations with example data</p>
+        </div>
 
-            {{-- Bento grid --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-auto">
-
-                {{-- Feature 1 — Large: Analytics --}}
-                <div class="lg:col-span-2 glass glass-hover rounded-2xl p-6 sm:p-8 transition-all duration-300 group relative overflow-hidden">
-                    <div class="absolute top-0 right-0 size-64 bg-primary/5 rounded-full blur-3xl pointer-events-none group-hover:bg-primary/10 transition-colors"></div>
-                    <div class="flex items-start gap-4 mb-6">
-                        <div class="size-12 icon-grad rounded-xl flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined !text-2xl text-primary">bar_chart</span>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-white mb-1">Deep Click Analytics</h3>
-                            <p class="text-sm text-slate-400 leading-relaxed">Track every click with geo, device, browser, referrer and UTM data. Visualise traffic with charts you actually understand.</p>
-                        </div>
-                    </div>
-                    {{-- Mini chart mockup --}}
-                    <div class="glass rounded-xl p-4 relative overflow-hidden">
-                        <div class="flex items-end gap-1.5 h-16">
-                            @php $bars = [30,50,40,70,55,80,95,60,85,100,75,90]; @endphp
-                            @foreach($bars as $h)
-                            <div class="flex-1 rounded-sm bg-gradient-to-t from-primary to-accent-pink opacity-80 transition-all" style="height:{{ $h }}%"></div>
-                            @endforeach
-                        </div>
-                        <div class="flex justify-between mt-2">
-                            @foreach(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] as $m)
-                            <span class="text-[9px] text-slate-600">{{ $m }}</span>
+        <div class="mt-7 grid gap-5 lg:grid-cols-3" data-reveal-group>
+            <figure class="glass overflow-hidden">
+                <div class="grid h-56 content-end bg-linear-to-br from-[#eae3fd] to-[#cfc0fa] px-6 pt-6" aria-hidden="true">
+                    <div class="rounded-t-xl bg-white/85 p-4 pb-0 shadow-float">
+                        <p class="text-xs text-muted">Clicks per day</p>
+                        <div class="mt-3 flex h-28 items-end gap-1.5">
+                            @foreach ([34, 48, 40, 62, 55, 78, 70, 92, 74, 88, 66, 97] as $bar)
+                                <span class="flex-1 rounded-t bg-linear-to-t from-[#8f9ff5] to-[#a779f7]" style="height: {{ $bar }}%"></span>
                             @endforeach
                         </div>
                     </div>
                 </div>
+                <figcaption class="p-5"><span class="h-card block">Analytics for each link</span><span class="text-sm text-muted">Clicks over time, for the dates you pick</span></figcaption>
+            </figure>
 
-                {{-- Feature 2 — Custom Domains --}}
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300 group relative overflow-hidden">
-                    <div class="size-12 icon-grad rounded-xl flex items-center justify-center mb-4">
-                        <span class="material-symbols-outlined !text-2xl text-primary">language</span>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Custom Domains</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-4">Use your own branded domain for short links. Automatic SSL provisioning via Let's Encrypt.</p>
-                    <div class="space-y-2">
-                        @foreach(['go.yourband.com', 'links.acme.io'] as $d)
-                        <div class="flex items-center gap-2 glass rounded-lg px-3 py-2">
-                            <span class="size-2 rounded-full bg-emerald-400"></span>
-                            <span class="text-xs text-slate-300 font-mono">{{ $d }}</span>
-                            <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SSL ✓</span>
-                        </div>
+            <figure class="glass overflow-hidden">
+                <div class="grid h-56 content-end bg-linear-to-br from-[#e2e9ff] to-[#b9c8fb] px-6 pt-6" aria-hidden="true">
+                    <div class="rounded-t-xl bg-white/85 px-4 pt-2 shadow-float">
+                        @foreach ([['spring', '248', 'badge-success', 'Active'], ['menu', '131', 'badge-success', 'Active'], ['webinar', '86', '', 'Expired']] as [$slug, $clicks, $tone, $status])
+                            <div class="flex items-center gap-3 border-b border-line/60 py-3 text-sm last:border-0">
+                                <x-ui.icon name="link" class="text-lg! text-accent" />
+                                <span class="font-medium text-ink">/{{ $slug }}</span>
+                                <span class="ml-auto tabular-nums">{{ $clicks }}</span>
+                                <span class="badge {{ $tone }} w-16 justify-center">{{ $status }}</span>
+                            </div>
                         @endforeach
                     </div>
                 </div>
+                <figcaption class="p-5"><span class="h-card block">All your links</span><span class="text-sm text-muted">With clicks and status side by side</span></figcaption>
+            </figure>
 
-                {{-- Feature 3 — QR Codes --}}
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300 group relative overflow-hidden">
-                    <div class="size-12 icon-grad rounded-xl flex items-center justify-center mb-4">
-                        <span class="material-symbols-outlined !text-2xl text-primary">qr_code_2</span>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">QR Code Generator</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-5">Branded QR codes in PNG or SVG. Custom colors and logo. Download instantly.</p>
-                    {{-- QR visual placeholder --}}
-                    <div class="flex justify-center">
-                        <div class="size-20 grid grid-cols-5 gap-0.5 opacity-70">
-                            @php $qr = [1,1,1,1,1, 1,0,0,0,1, 1,0,1,0,1, 1,0,0,0,1, 1,1,1,1,1, 0,1,0,1,0, 1,0,1,0,1, 0,1,0,1,0, 1,0,1,0,1, 0,0,1,0,0, 1,1,1,1,1, 1,0,0,0,1, 1,0,1,0,1, 1,0,0,0,1, 1,1,1,1,1, 0,1,0,1,0, 1,0,1,0,1, 0,1,0,1,0, 1,0,1,0,1, 0,0,1,0,0, 1,1,1,1,1, 1,0,0,0,1, 1,0,1,0,1, 1,0,0,0,1, 1,1,1,1,1]; @endphp
-                            @foreach($qr as $cell)
-                            <div class="rounded-[1px] {{ $cell ? 'bg-primary' : 'bg-transparent' }}"></div>
+            <figure class="glass overflow-hidden">
+                <div class="grid h-56 place-items-center bg-linear-to-br from-[#e0f3f4] to-[#aedfe3]" aria-hidden="true">
+                    <div class="flex items-center gap-5">
+                        <img src="{{ Vite::asset('resources/images/qr.svg') }}" alt="" width="200" height="200" loading="lazy" class="size-34 rounded-xl bg-white p-3 shadow-float" />
+                        <div class="grid gap-2.5">
+                            @foreach (['#11111f', '#5b2cc4', '#0c6266'] as $colour)
+                                <span class="size-8 rounded-full border-3 border-white shadow-pill" style="background: {{ $colour }}"></span>
                             @endforeach
                         </div>
                     </div>
                 </div>
-
-                {{-- Feature 4 — Teams --}}
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300 group relative overflow-hidden">
-                    <div class="size-12 icon-grad rounded-xl flex items-center justify-center mb-4">
-                        <span class="material-symbols-outlined !text-2xl text-primary">groups</span>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Team Workspaces</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-4">Invite team members, assign roles, share link quotas, and collaborate in dedicated workspaces.</p>
-                    <div class="flex -space-x-2">
-                        @php $avatarColors = ['bg-primary', 'bg-accent-pink', 'bg-blue-500', 'bg-emerald-500', 'bg-yellow-500']; @endphp
-                        @foreach($avatarColors as $i => $color)
-                        <div class="size-8 rounded-full {{ $color }} border-2 border-card-dark flex items-center justify-center text-[10px] font-bold text-white">{{ chr(65+$i) }}</div>
-                        @endforeach
-                        <div class="size-8 rounded-full glass border-2 border-card-dark flex items-center justify-center text-[10px] text-slate-400">+4</div>
-                    </div>
-                </div>
-
-                {{-- Feature 5 — Large: Security & Link Features --}}
-                <div class="lg:col-span-2 glass glass-hover rounded-2xl p-6 sm:p-8 transition-all duration-300 group relative overflow-hidden">
-                    <div class="absolute bottom-0 left-0 size-48 bg-accent-pink/5 rounded-full blur-3xl pointer-events-none group-hover:bg-accent-pink/10 transition-colors"></div>
-                    <div class="flex items-start gap-4 mb-6">
-                        <div class="size-12 icon-grad rounded-xl flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined !text-2xl text-primary">shield_lock</span>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-white mb-1">Smart Link Controls</h3>
-                            <p class="text-sm text-slate-400 leading-relaxed">Full control over where and how your links behave. Protect, schedule, and track with precision.</p>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        @php
-                            $controls = [
-                                ['icon'=>'lock',            'label'=>'Password protection'],
-                                ['icon'=>'schedule',        'label'=>'Link expiry dates'],
-                                ['icon'=>'track_changes',   'label'=>'UTM parameters'],
-                                ['icon'=>'smart_toy',       'label'=>'Bot detection'],
-                                ['icon'=>'gpp_bad',         'label'=>'Spam detection'],
-                                ['icon'=>'leak_add',        'label'=>'Meta Pixel & GTM'],
-                            ];
-                        @endphp
-                        @foreach($controls as $c)
-                        <div class="flex items-center gap-2 glass rounded-lg px-3 py-2.5">
-                            <span class="material-symbols-outlined !text-base text-primary">{{ $c['icon'] }}</span>
-                            <span class="text-xs text-slate-300">{{ $c['label'] }}</span>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- Feature 6 — Geo Analytics --}}
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300 group">
-                    <div class="size-12 icon-grad rounded-xl flex items-center justify-center mb-4">
-                        <span class="material-symbols-outlined !text-2xl text-primary">travel_explore</span>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Geo Heatmaps</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-4">Know exactly where your audience is — country, city, and region level.</p>
-                    <div class="space-y-2">
-                        @php $geos = [['🇮🇳','India','38%','bg-primary',38],['🇺🇸','United States','27%','bg-accent-pink',27],['🇬🇧','United Kingdom','15%','bg-blue-500',15]]; @endphp
-                        @foreach($geos as $g)
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="text-slate-300">{{ $g[0] }} {{ $g[1] }}</span>
-                                <span class="text-slate-500">{{ $g[2] }}</span>
-                            </div>
-                            <div class="h-1 bg-border-dark rounded-full overflow-hidden">
-                                <div class="{{ $g[3] }}/50 h-full rounded-full" style="width:{{ $g[4] }}%"></div>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- Feature 7 — Campaigns --}}
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300 group">
-                    <div class="size-12 icon-grad rounded-xl flex items-center justify-center mb-4">
-                        <span class="material-symbols-outlined !text-2xl text-primary">campaign</span>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Campaign Tracking</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-4">Auto-append UTM parameters. See which campaigns drive the most traffic.</p>
-                    <div class="code-block rounded-lg px-3 py-2.5 text-[11px] text-slate-400 leading-relaxed">
-                        <span class="text-accent-pink">utm_source</span>=newsletter<br>
-                        <span class="text-accent-pink">utm_medium</span>=email<br>
-                        <span class="text-accent-pink">utm_campaign</span>=launch25
-                    </div>
-                </div>
-
-                {{-- Feature 8 — Billing --}}
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300 group">
-                    <div class="size-12 icon-grad rounded-xl flex items-center justify-center mb-4">
-                        <span class="material-symbols-outlined !text-2xl text-primary">credit_card</span>
-                    </div>
-                    <h3 class="text-lg font-bold text-white mb-2">Subscription & Billing</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed">Manage plans, view invoices and payment methods. Powered by Razorpay with gateway-agnostic architecture.</p>
-                </div>
-
-            </div>
+                <figcaption class="p-5"><span class="h-card block">QR codes</span><span class="text-sm text-muted">Choose the colours, then download</span></figcaption>
+            </figure>
         </div>
     </section>
 
+    {{-- ── How it works ── --}}
+    <section id="how-it-works" class="panel">
+        <p class="eyebrow">How it works</p>
+        <h2 class="h-section mt-2">From long URL to first click</h2>
 
-    {{-- ════════════════════════════════════════════════════════════
-         ANALYTICS SECTION
-    ════════════════════════════════════════════════════════════ --}}
-    <section id="analytics" class="py-24 relative overflow-hidden">
-        <div class="absolute inset-0 section-glow-left pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
-
-                {{-- Left copy --}}
-                <div>
-                    <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">Analytics</span>
-                    <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-6">
-                        Know your
-                        <span class="grad-text">audience deeply.</span>
-                    </h2>
-                    <p class="text-slate-400 text-base leading-relaxed mb-8">From the moment someone clicks your link, we capture everything — device, location, browser, referrer, and UTMs — so you can make better decisions faster.</p>
-
-                    <div class="space-y-4">
-                        @php
-                            $analyticsFeatures = [
-                                ['icon'=>'schedule',     'title'=>'Real-time data',        'desc'=>'See clicks as they happen with live updates.'],
-                                ['icon'=>'device_hub',   'title'=>'Device breakdown',      'desc'=>'Desktop, mobile, tablet — see every device type.'],
-                                ['icon'=>'share',        'title'=>'Referrer tracking',     'desc'=>'Identify which sites and platforms send you traffic.'],
-                                ['icon'=>'filter_list',  'title'=>'Date range filtering',  'desc'=>'Compare periods and spot trends over time.'],
-                            ];
-                        @endphp
-                        @foreach($analyticsFeatures as $f)
-                        <div class="flex gap-4">
-                            <div class="size-9 icon-grad rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-                                <span class="material-symbols-outlined !text-base text-primary">{{ $f['icon'] }}</span>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold text-white mb-0.5">{{ $f['title'] }}</p>
-                                <p class="text-sm text-slate-400">{{ $f['desc'] }}</p>
-                            </div>
-                        </div>
-                        @endforeach
+        <ol class="mt-7 grid gap-5 md:grid-cols-3 md:gap-9" data-reveal-group>
+            @foreach ($steps as [$icon, $name, $text])
+                <li class="glass flex gap-4 p-5">
+                    <span class="icon-tile"><x-ui.icon :name="$icon" /></span>
+                    <div>
+                        <p class="text-lg text-muted" aria-hidden="true">0{{ $loop->iteration }}</p>
+                        <h3 class="h-card">{{ $name }}</h3>
+                        <p class="mt-1 text-[0.9375rem] leading-relaxed">{{ $text }}</p>
                     </div>
-                </div>
-
-                {{-- Right mockup —  analytics card --}}
-                <div class="relative animate-float">
-                    <div class="absolute -inset-6 bg-primary/8 rounded-3xl blur-3xl pointer-events-none"></div>
-                    <div class="relative glass rounded-2xl overflow-hidden border border-border-dark">
-                        <div class="px-5 py-4 border-b border-border-dark flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-semibold text-white">lnk.io/promo24</p>
-                                <p class="text-[11px] text-slate-500">Last 30 days</p>
-                            </div>
-                            <div class="flex gap-1.5">
-                                @foreach(['7D','30D','ALL'] as $i => $range)
-                                <button class="text-[10px] px-2.5 py-1 rounded-lg border border-border-dark {{ $i===1 ? 'bg-primary/20 border-primary/40 text-primary' : 'text-slate-500' }}">{{ $range }}</button>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        {{-- Sparkline --}}
-                        <div class="px-5 py-4">
-                            <div class="flex items-end gap-1 h-24 mb-1">
-                                @php $sparkline = [20,35,28,50,45,60,80,70,90,75,95,85,100,88,92,78,84,96,72,88,94,80,76,92,100,88,96,84,90,95]; @endphp
-                                @foreach($sparkline as $v)
-                                <div class="flex-1 rounded-sm bg-gradient-to-t from-primary/60 to-accent-pink/40" style="height:{{ $v }}%"></div>
-                                @endforeach
-                            </div>
-                            <div class="flex justify-between text-[9px] text-slate-600 mb-4">
-                                <span>Jun 1</span><span>Jun 10</span><span>Jun 20</span><span>Jun 30</span>
-                            </div>
-
-                            {{-- Metrics row --}}
-                            <div class="grid grid-cols-3 gap-3">
-                                @foreach([['8,492','Total Clicks'],['6,120','Unique'],['2.4%','CTR']] as $m)
-                                <div class="glass rounded-xl p-3 text-center">
-                                    <p class="text-base font-bold text-white">{{ $m[0] }}</p>
-                                    <p class="text-[10px] text-slate-500">{{ $m[1] }}</p>
-                                </div>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        {{-- Country list --}}
-                        <div class="px-5 pb-4 space-y-2">
-                            @php $countries = [['🇮🇳','India','3,218'],['🇺🇸','USA','2,094'],['🇬🇧','UK','980'],['🇩🇪','Germany','680']]; @endphp
-                            @foreach($countries as $c)
-                            <div class="flex items-center gap-3 text-xs">
-                                <span>{{ $c[0] }}</span>
-                                <span class="text-slate-300 flex-1">{{ $c[1] }}</span>
-                                <span class="text-slate-500">{{ $c[2] }} clicks</span>
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    @unless ($loop->last)
+                        <x-ui.icon name="arrow_forward" class="absolute top-1/2 -right-7.5 hidden! -translate-y-1/2 text-xl! text-accent-soft md:block!" />
+                    @endunless
+                </li>
+            @endforeach
+        </ol>
     </section>
 
+    {{-- ── Pricing ── --}}
+    @if ($plans->isNotEmpty())
+        <section id="pricing" class="panel">
+            <p class="eyebrow">Pricing</p>
+            <h2 class="h-section mt-2">Start free, move up when you need more</h2>
 
-    {{-- ════════════════════════════════════════════════════════════
-         HOW IT WORKS
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="py-24 relative grid-bg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="text-center mb-16">
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">Simple workflow</span>
-                <h2 class="text-3xl sm:text-5xl font-black tracking-tight">Up and running <span class="grad-text">in minutes.</span></h2>
-            </div>
-
-            <div class="grid sm:grid-cols-3 gap-6 relative">
-                {{-- Connecting line --}}
-                <div class="hidden sm:block absolute top-12 left-1/3 right-1/3 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none"></div>
-
-                @php
-                    $steps = [
-                        ['n'=>'01','icon'=>'person_add',      'title'=>'Create your account',  'desc'=>'Sign up free in seconds. No credit card required. Get instant access to all core features.'],
-                        ['n'=>'02','icon'=>'add_link',        'title'=>'Shorten your first URL','desc'=>'Paste any URL, customise the slug, set options, and your branded short link is ready instantly.'],
-                        ['n'=>'03','icon'=>'insights',        'title'=>'Watch analytics roll in','desc'=>'Share your link and watch real-time clicks, geo data, devices, and campaign metrics pour in.'],
-                    ];
-                @endphp
-                @foreach($steps as $step)
-                <div class="glass glass-hover rounded-2xl p-7 text-center transition-all duration-300 group relative">
-                    <div class="inline-flex items-center justify-center size-14 icon-grad rounded-2xl mb-5 relative">
-                        <span class="material-symbols-outlined !text-2xl text-primary">{{ $step['icon'] }}</span>
-                        <span class="absolute -top-2 -right-2 size-5 bg-primary rounded-full text-[10px] font-black text-white flex items-center justify-center">{{ $step['n'][1] }}</span>
-                    </div>
-                    <h3 class="text-base font-bold text-white mb-2">{{ $step['title'] }}</h3>
-                    <p class="text-sm text-slate-400 leading-relaxed">{{ $step['desc'] }}</p>
-                </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-
-    {{-- ════════════════════════════════════════════════════════════
-         PRICING
-    ════════════════════════════════════════════════════════════ --}}
-    <section id="pricing" class="py-24 relative overflow-hidden" x-data="{ yearly: false }">
-        <div class="absolute inset-0 section-glow-right pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-
-            <div class="text-center mb-12">
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">Pricing</span>
-                <h2 class="text-3xl sm:text-5xl font-black tracking-tight mb-4">Plans that <span class="grad-text">scale with you.</span></h2>
-                <p class="text-slate-400 max-w-md mx-auto mb-8">Start free and upgrade when you need more power. No hidden fees.</p>
-
-                {{-- Toggle --}}
-                <div class="inline-flex items-center gap-3 glass rounded-full px-4 py-2 border border-border-dark">
-                    <span class="text-sm" :class="!yearly ? 'text-white font-semibold' : 'text-slate-500'">Monthly</span>
-                    <button @click="yearly=!yearly" class="relative size-11 h-6 w-10 cursor-pointer transition-colors duration-300" :class="yearly ? 'bg-primary' : 'bg-border-dark'" style="border-radius:9999px">
-                        <span class="absolute top-0.5 left-0.5 size-5 bg-white rounded-full transition-transform duration-300 shadow-md" :style="yearly ? 'transform:translateX(16px)' : ''"></span>
-                    </button>
-                    <span class="text-sm" :class="yearly ? 'text-white font-semibold' : 'text-slate-500'">Yearly <span class="text-[10px] text-emerald-400 font-bold">-20%</span></span>
-                </div>
-            </div>
-
-            {{-- Plans --}}
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-                @php
-                    $plans = [
-                        [
-                            'name'=>'Free',
-                            'desc'=>'Perfect for individuals getting started.',
-                            'monthly'=>'₹0','yearly'=>'₹0',
-                            'cta'=>'Get started free','cta_outline'=>true,'popular'=>false,
-                            'features'=>['50 links / month','Basic click analytics','1 custom domain','QR code generation','Standard support'],
-                        ],
-                        [
-                            'name'=>'Pro',
-                            'desc'=>'For creators and marketers scaling up.',
-                            'monthly'=>'₹499','yearly'=>'₹399',
-                            'cta'=>'Start Pro trial','cta_outline'=>false,'popular'=>true,
-                            'features'=>['2,000 links / month','Advanced analytics & geo','5 custom domains','Password & expiry controls','UTM & campaign tracking','Meta Pixel + Google Tag','Bot & spam detection','Priority support'],
-                        ],
-                        [
-                            'name'=>'Team',
-                            'desc'=>'Collaborate with your entire team.',
-                            'monthly'=>'₹1,499','yearly'=>'₹1,199',
-                            'cta'=>'Start Team trial','cta_outline'=>true,'popular'=>false,
-                            'features'=>['Unlimited links','Everything in Pro','Unlimited custom domains','Team workspaces','Role-based access control','Bulk link import','Dedicated account manager','SLA uptime guarantee'],
-                        ],
-                    ];
-                @endphp
-                @foreach($plans as $plan)
-                <div class="relative {{ $plan['popular'] ? 'popular-ring rounded-2xl' : '' }}">
-                    @if($plan['popular'])
-                    <div class="absolute -top-3.5 inset-x-0 flex justify-center">
-                        <span class="btn-primary text-white text-[11px] font-bold px-4 py-1 rounded-full shadow-lg">Most Popular</span>
-                    </div>
-                    @endif
-
-                    <div class="glass rounded-2xl p-6 sm:p-7 h-full flex flex-col {{ $plan['popular'] ? 'border-primary/20' : '' }}">
-                        <div class="mb-6">
-                            <h3 class="text-lg font-bold text-white mb-1">{{ $plan['name'] }}</h3>
-                            <p class="text-xs text-slate-400 mb-4">{{ $plan['desc'] }}</p>
-                            <div class="flex items-end gap-1">
-                                <span class="text-4xl font-black text-white" x-text="yearly ? '{{ $plan['yearly'] }}' : '{{ $plan['monthly'] }}'">{{ $plan['monthly'] }}</span>
-                                <span class="text-sm text-slate-500 mb-1.5">/mo</span>
-                            </div>
-                            <p x-show="yearly" class="text-xs text-emerald-400 mt-1">Billed annually</p>
-                        </div>
-
-                        <ul class="space-y-3 flex-1 mb-7">
-                            @foreach($plan['features'] as $f)
-                            <li class="flex items-start gap-2.5 text-sm text-slate-300">
-                                <span class="material-symbols-outlined !text-base text-primary mt-0.5 shrink-0">check_circle</span>
-                                {{ $f }}
-                            </li>
+            <div class="mt-7 grid gap-5 md:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]" data-reveal-group>
+                @foreach ($plans as $plan)
+                    <article class="glass flex flex-col p-6">
+                        <h3 class="h-card">{{ $plan['name'] }}</h3>
+                        <p class="mt-1 text-[0.9375rem]">{{ $plan['description'] }}</p>
+                        <p class="mt-5"><span class="text-4xl font-semibold tracking-tight text-ink">{{ $plan['price'] }}</span> <span class="text-sm text-muted">per month</span></p>
+                        <p class="mt-1 min-h-5 text-sm text-accent">{{ ! $plan['is_free'] && $plan['trial_days'] ? $plan['trial_days'] . '-day trial' : '' }}</p>
+                        <ul class="mt-4 mb-7 grid gap-2.5 text-[0.9375rem]">
+                            @foreach ($plan['features'] as $feature)
+                                <li class="flex gap-2.5"><x-ui.icon name="check" class="text-xl! leading-snug! text-accent" />{{ $feature }}</li>
                             @endforeach
                         </ul>
-
-                        <a href="{{ route('register') }}"
-                           class="{{ $plan['cta_outline'] && !$plan['popular'] ? 'btn-outline text-slate-300' : 'btn-primary text-white' }} w-full text-center py-3 rounded-xl text-sm font-semibold block">
-                            {{ $plan['cta'] }}
-                        </a>
-                    </div>
-                </div>
+                        <a href="{{ route('register') }}" class="btn {{ $plan['is_free'] ? 'btn-dark' : 'btn-light' }} mt-auto" aria-label="Create a free account, {{ $plan['name'] }} plan">Create a free account</a>
+                    </article>
                 @endforeach
             </div>
+            <p class="mt-5 text-sm text-muted">{{ \App\Support\PublicPlans::PAYMENT_NOTE }}</p>
+        </section>
+    @endif
 
-            <p class="text-center text-xs text-slate-600 mt-8">All plans include a 14-day free trial. Cancel anytime. Prices in INR.</p>
+    {{-- ── Questions ── --}}
+    <section id="faq" class="panel grid gap-7 lg:grid-cols-[1fr_1.7fr]">
+        <div>
+            <p class="eyebrow">Questions</p>
+            <h2 class="h-section mt-2">Before you sign up</h2>
+            @if (Route::has('help'))
+                <a href="{{ route('help') }}" class="btn btn-light mt-6">Read the help page <x-ui.icon name="arrow_outward" /></a>
+            @endif
+        </div>
+        <div class="grid gap-3">
+            @foreach ($faqs as $faq)
+                <details class="glass group" name="faq">
+                    <summary class="flex list-none items-center justify-between gap-4 rounded-card px-5 py-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                        {{ $faq[0] }}
+                        <x-ui.icon name="add" class="text-xl! transition-transform group-open:rotate-45" />
+                    </summary>
+                    <p class="max-w-[60ch] px-5 pb-5 leading-relaxed">{{ $faq[1] }} @isset($faq[2])<a href="{{ $faq[2][1] }}" class="link">{{ $faq[2][0] }}</a>.@endisset</p>
+                </details>
+            @endforeach
         </div>
     </section>
 
-
-    {{-- ════════════════════════════════════════════════════════════
-         TESTIMONIALS
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="py-24 relative grid-bg overflow-hidden">
-        <div class="absolute inset-0 section-glow-left pointer-events-none"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="text-center mb-14">
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">Testimonials</span>
-                <h2 class="text-3xl sm:text-4xl font-black">Loved by <span class="grad-text">thousands of teams.</span></h2>
-            </div>
-
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                @php
-                    $testimonials = [
-                        ['name'=>'Priya Sharma',   'role'=>'Marketing Lead @ Bharat Startup','avatar'=>'P','color'=>'bg-primary',    'text'=>'The analytics are incredibly detailed. We switched all our campaign links to this platform and haven\'t looked back. The geo data and UTM tracking are game changers.'],
-                        ['name'=>'Alex Chen',      'role'=>'Founder @ LaunchPad',            'avatar'=>'A','color'=>'bg-accent-pink', 'text'=>'Custom domains with automatic SSL was the deal-breaker for us. Setup took 5 minutes. Our click-through rates improved noticeably once we used branded links.'],
-                        ['name'=>'Rohit Menon',    'role'=>'Growth Hacker @ ScaleUp',        'avatar'=>'R','color'=>'bg-blue-500',    'text'=>'Bot detection saved us from polluted analytics. The real traffic numbers we get now are so much more reliable for decision-making. Worth every penny.'],
-                        ['name'=>'Sarah Williams', 'role'=>'Content Creator',                 'avatar'=>'S','color'=>'bg-emerald-500', 'text'=>'QR code generation is seamless. I print QR codes on physical flyers and can track exactly how many people scan them. Amazing for offline-to-online campaigns.'],
-                        ['name'=>'Vikram Nair',    'role'=>'Tech Lead @ DevHouse',            'avatar'=>'V','color'=>'bg-yellow-500',  'text'=>'The team workspace feature is perfect. Multiple team members, role-based access, shared quota — everything we needed without the enterprise price tag.'],
-                        ['name'=>'Diya Patel',     'role'=>'E-commerce Manager',              'avatar'=>'D','color'=>'bg-red-500',     'text'=>'Password-protected links for internal previews, expiry dates for limited offers — features I didn\'t know I needed until I had them. Super polished product.'],
-                    ];
-                @endphp
-                @foreach($testimonials as $t)
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300">
-                    <div class="flex items-center gap-1.5 mb-4">
-                        @for($s=0; $s<5; $s++)
-                        <span class="material-symbols-outlined !text-sm text-yellow-400 !fill-current" style="-webkit-text-fill-color:#facc15">star</span>
-                        @endfor
-                    </div>
-                    <p class="text-sm text-slate-300 leading-relaxed mb-5">"{{ $t['text'] }}"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="size-9 rounded-full {{ $t['color'] }} flex items-center justify-center text-sm font-bold text-white">{{ $t['avatar'] }}</div>
-                        <div>
-                            <p class="text-sm font-semibold text-white">{{ $t['name'] }}</p>
-                            <p class="text-[11px] text-slate-500">{{ $t['role'] }}</p>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
+    {{-- ── Closing ── --}}
+    <section class="panel overflow-hidden lg:py-14">
+        <img src="{{ Vite::asset('resources/images/swirl.webp') }}" alt="" width="700" height="700" loading="lazy" class="pointer-events-none absolute -right-20 -bottom-32 hidden size-80 sm:block md:-right-6 md:-bottom-16 lg:size-96" />
+        <div class="relative max-w-[30rem]">
+            <p class="eyebrow">Get started</p>
+            <h2 class="h-page mt-2">Shorten your first link</h2>
+            <p class="mt-3 text-lg">Create an account, paste a URL and share it.</p>
+            <a href="{{ route('register') }}" class="btn btn-dark mt-6">Create a free account <x-ui.icon name="arrow_outward" /></a>
         </div>
     </section>
-
-
-    {{-- ════════════════════════════════════════════════════════════
-         FAQ
-    ════════════════════════════════════════════════════════════ --}}
-    <section id="faq" class="py-24" x-data="{ open: null }">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6">
-            <div class="text-center mb-14">
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">FAQ</span>
-                <h2 class="text-3xl sm:text-4xl font-black">Questions <span class="grad-text">answered.</span></h2>
-            </div>
-
-            @php
-                $faqs = [
-                    ['q'=>'Is there a free plan?', 'a'=>'Yes! Our free plan lets you create up to 50 short links per month, access basic analytics, and use one custom domain — forever. No credit card needed.'],
-                    ['q'=>'Can I use my own domain?', 'a'=>'Absolutely. Add any domain you own (e.g. go.yourbrand.com) and we\'ll automatically provision a free SSL certificate via Let\'s Encrypt. DNS setup guide is included.'],
-                    ['q'=>'How accurate is the analytics?', 'a'=>'We parse every click for device, OS, browser, country, city, referrer, and UTM parameters. We also detect and filter bot traffic to give you clean, actionable data.'],
-                    ['q'=>'Can my team members access the same links?', 'a'=>'Yes. Team workspaces let you invite members, assign roles (owner, admin, member), and share a link quota. Perfect for marketing teams and agencies.'],
-                    ['q'=>'What payment methods are accepted?', 'a'=>'We use Razorpay and accept all major Indian payment methods — credit/debit cards, UPI, net banking, and wallets.'],
-                    ['q'=>'Can I cancel my subscription anytime?', 'a'=>'Yes. Cancel anytime from the billing page. Your plan remains active until the end of the billing period. No cancellation fees.'],
-                    ['q'=>'Do you offer an API?', 'a'=>'A public REST API with full link management, analytics, and QR code endpoints is on our roadmap for Q2. Sign up for early access notifications.'],
-                ];
-            @endphp
-
-            <div class="space-y-3">
-                @foreach($faqs as $i => $faq)
-                <div class="glass rounded-xl overflow-hidden border border-border-dark" :class="open === {{ $i }} ? 'border-primary/30' : ''">
-                    <button @click="open = open === {{ $i }} ? null : {{ $i }}"
-                            class="w-full flex items-center justify-between px-5 py-4 text-left">
-                        <span class="text-sm font-semibold text-white">{{ $faq['q'] }}</span>
-                        <span class="material-symbols-outlined !text-lg text-primary transition-transform shrink-0 ml-4"
-                              :style="open === {{ $i }} ? 'transform:rotate(45deg)' : ''">add</span>
-                    </button>
-                    <div x-show="open === {{ $i }}" x-cloak x-transition:enter="transition ease-out duration-200"
-                         x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
-                         class="px-5 pb-4 text-sm text-slate-400 leading-relaxed border-t border-border-dark pt-3">
-                        {{ $faq['a'] }}
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-
-    {{-- ════════════════════════════════════════════════════════════
-         CTA BANNER
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 px-4 sm:px-6">
-        <div class="max-w-4xl mx-auto animated-border rounded-3xl overflow-hidden">
-            <div class="glass text-center py-14 px-6 sm:py-20 sm:px-12 relative overflow-hidden rounded-3xl">
-                <div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-accent-pink/10 pointer-events-none"></div>
-                <div class="absolute top-0 left-1/2 -translate-x-1/2 size-48 bg-primary/15 rounded-full blur-3xl pointer-events-none"></div>
-
-                <h2 class="relative text-3xl sm:text-5xl font-black tracking-tight mb-4">
-                    Ready to shorten
-                    <span class="grad-text block">and scale?</span>
-                </h2>
-                <p class="relative text-slate-400 max-w-lg mx-auto mb-8 text-base">Join thousands of marketers, creators, and teams already using {{ config('app.name') }} to drive smarter traffic.</p>
-
-                <div class="relative flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a href="{{ route('register') }}" class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 text-white font-semibold px-8 py-4 rounded-xl text-sm">
-                        <span class="material-symbols-outlined !text-base">rocket_launch</span>
-                        Start free — it only takes a minute
-                    </a>
-                    <a href="{{ route('login') }}" class="btn-outline w-full sm:w-auto inline-flex items-center justify-center gap-2 text-slate-300 font-medium px-6 py-4 rounded-xl text-sm">
-                        Already have an account? Sign in
-                        <span class="material-symbols-outlined !text-base">arrow_forward</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-
-    {{-- ════════════════════════════════════════════════════════════
-         FOOTER
-    ════════════════════════════════════════════════════════════ --}}
-    <footer class="border-t border-border-dark bg-card-dark/40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-8 mb-12">
-
-                {{-- Brand --}}
-                <div class="col-span-2 sm:col-span-4 lg:col-span-2">
-                    <a href="/" class="flex items-center gap-2.5 mb-4">
-                        <div class="size-8 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                            <span class="material-symbols-outlined !text-xl">link</span>
-                        </div>
-                        <span class="text-sm font-bold text-white">{{ config('app.name') }}</span>
-                    </a>
-                    <p class="text-sm text-slate-500 leading-relaxed max-w-xs mb-5">The most powerful URL shortening platform for teams and individuals. Track, brand, and grow.</p>
-                    <div class="flex gap-3">
-                        @foreach([['twitter','Twitter'],['github','GitHub'],['mail','Email']] as $social)
-                        <a href="#" class="size-8 glass rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:border-primary/40 transition-colors border border-border-dark">
-                            <span class="material-symbols-outlined !text-sm">{{ $social[0] }}</span>
-                        </a>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- Links columns --}}
-                @php
-                    $footerLinks = [
-                        'Product'  => [['Features','#features'],['Pricing','#pricing'],['Analytics','#analytics'],['QR Codes','#features'],['Custom Domains','#features']],
-                        'Company'  => [['About','#'],['Blog','#'],['Careers','#'],['Contact','#']],
-                        'Legal'    => [['Privacy Policy', route('privacy')],['Terms of Service', route('terms')]],
-                    ];
-                @endphp
-                @foreach($footerLinks as $heading => $links)
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">{{ $heading }}</h4>
-                    <ul class="space-y-2.5">
-                        @foreach($links as $link)
-                        <li><a href="{{ $link[1] }}" class="text-sm text-slate-500 hover:text-white transition-colors">{{ $link[0] }}</a></li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endforeach
-            </div>
-
-            {{-- Bottom bar --}}
-            <div class="border-t border-border-dark pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-                <p>© {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-                <p class="flex items-center gap-1.5">
-                    Built with <span class="material-symbols-outlined !text-sm text-red-400">favorite</span> using Laravel
-                </p>
-            </div>
-        </div>
-    </footer>
-
-</body>
-</html>
+</div>
+@endsection

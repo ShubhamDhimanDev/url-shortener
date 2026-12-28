@@ -416,6 +416,29 @@
     .prose-glass a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
     .prose-glass code { padding: 0.1rem 0.35rem; border-radius: 0.35rem; background: #dfdfec; font-size: 0.9em; }
 
+    /* ── Home page hero ─────────────────────────────────────────────── */
+    .hero-frame {
+        position: absolute;
+        inset: 9% 9% 4% 7%;
+        border: 2px solid #fff;
+        border-radius: 5rem 7rem 9rem 2.5rem / 6rem 8rem 14rem 2.5rem;
+        background: linear-gradient(140deg, rgb(255 255 255 / 0.75), rgb(214 207 246 / 0.75) 55%, rgb(189 199 247 / 0.7));
+        box-shadow: 0 0 0 5px rgb(255 255 255 / 0.3), 0 40px 70px -36px rgb(84 66 170 / 0.55);
+        transform: perspective(60rem) rotateY(-7deg) skewX(-4deg);
+    }
+
+    .drift {
+        animation: drift 9s ease-in-out infinite;
+    }
+
+    .drift-slow {
+        animation: drift 12s ease-in-out -4s infinite;
+    }
+
+    @keyframes drift {
+        50% { translate: 0 -0.7rem; }
+    }
+
     /* ── Header links ───────────────────────────────────────────────── */
     .nav-link {
         position: relative;
