@@ -29,10 +29,3 @@ Schedule::command('subscriptions:sync')->dailyAt('02:00')->withoutOverlapping()-
 
 // Renew SSL certificates for custom domains expiring within 30 days — runs weekly at 03:00.
 Schedule::command('domains:renew-ssl')->weekly()->at('03:00')->withoutOverlapping()->runInBackground();
-
-// Process queued emails, click analytics and domain jobs. This keeps the server setup to the
-// single cron job for schedule:run. The lock expires after 5 minutes in case a worker is killed.
-Schedule::command('queue:work --stop-when-empty --max-time=55 --queue=default,webhooks,notifications,analytics')
-    ->everyMinute()
-    ->withoutOverlapping(5)
-    ->runInBackground();
