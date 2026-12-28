@@ -18,6 +18,11 @@ return [
         'name'    => 'Shubham Dhiman',
         'url'     => 'https://insanedev.in',
         'country' => 'India',
+
+        // The name that insanedev.in gives this person in its own structured data, so that
+        // search engines see one person and not two.
+        'id'       => 'https://insanedev.in/#person',
+        'profiles' => ['https://github.com/ShubhamDhimanDev', 'https://www.linkedin.com/in/shubham-dhiman-dev'],
     ],
 
     // Proves to Google Search Console that the site is ours. Google checks it again from time to time, so keep it.

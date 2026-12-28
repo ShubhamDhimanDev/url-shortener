@@ -83,6 +83,14 @@ test('robots.txt keeps crawlers out of the app but not off short links', functio
         ->assertDontSee("Disallow: /\n", false);
 });
 
+test('a guide says where it sits on the site', function () {
+    $blocks = structuredData($this->get(route('guides.qr-code'))->getContent());
+
+    $path = collect($blocks)->firstWhere('@type', 'BreadcrumbList')['itemListElement'];
+    expect(array_column($path, 'item'))->toBe(['https://short.test/', 'https://short.test/guides', 'https://short.test/guides/qr-code-for-a-link']);
+    expect(array_column($blocks, '@type'))->toContain('TechArticle', 'FAQPage');
+});
+
 test('llms.txt shows the current plans', function () {
     $this->get('/llms.txt')
         ->assertOk()

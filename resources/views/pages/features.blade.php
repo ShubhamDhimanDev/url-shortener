@@ -35,6 +35,16 @@
                 ['ads_click', 'tone-amber', 'Meta Pixel and Google tag', 'Add your ID to a link and the script loads just before the visitor is sent on.'],
             ],
         ],
+        [
+            'eyebrow'  => 'Previews and safety',
+            'title'    => 'Look right when shared, and stay safe to open',
+            'features' => [
+                ['send', 'tone-violet', 'Link previews', 'Choose the title, description and image that WhatsApp, Facebook, X and LinkedIn show for your link.'],
+                ['search', 'tone-blue', 'Page for search and AI', 'Publish an optional page about a link, with a summary, questions and answers that search engines and AI assistants can read.'],
+                ['shield', 'tone-teal', 'Harmful links blocked', 'We check each destination against a list of websites known for phishing, malware and scams, and block links that lead to them.'],
+                ['security', 'tone-amber', 'Password guesses limited', 'After five wrong passwords for a link, a visitor has to wait 15 minutes.'],
+            ],
+        ],
     ];
 @endphp
 
@@ -44,6 +54,7 @@
         lead="Create the link, share it from your own domain, and see where the clicks come from.">
         <a href="{{ route('register') }}" class="btn btn-dark">Create a free account <x-ui.icon name="arrow_outward" /></a>
         <a href="{{ route('pricing') }}" class="btn btn-light">Compare plans</a>
+        <a href="{{ route('guides') }}" class="btn btn-light">Read the guides</a>
     </x-public.page-header>
 
     @foreach ($groups as $group)

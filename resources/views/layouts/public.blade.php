@@ -22,13 +22,14 @@
         :image="(string) $image === 'none' ? false : $image"
         :image-alt="$section('image_alt')"
         :robots="$section('robots')" />
-    @if (($page = \App\Support\PublicPages::currentName()) && ! request()->routeIs('home'))
+    @if ($breadcrumbs = \App\Support\PublicPages::breadcrumbs())
         <x-seo.json-ld :data="[
             '@type'           => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => \App\Support\PublicPages::url('home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $page, 'item' => \App\Support\PublicPages::currentUrl()],
-            ],
+            'itemListElement' => array_map(
+                fn ($step, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $step[0], 'item' => $step[1]],
+                $breadcrumbs,
+                array_keys($breadcrumbs),
+            ),
         ]" />
     @endif
     @stack('head')

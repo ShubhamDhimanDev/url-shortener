@@ -43,6 +43,7 @@
             : 'Yes. You can create an account and shorten links without giving a card.'],
         ['q' => 'Can I use my own domain?', 'a' => 'Yes, custom domains come with the paid plans. Add the domain, create the DNS records we show you, and verify it. We then request an SSL certificate from Let’s Encrypt.', 'link' => ['See how to connect a domain', route('help') . '#domains']],
         ['q' => 'Can I change where a short link leads?', 'a' => 'Yes. Edit the link and enter a new destination. The short link itself stays the same, so printed links and QR codes keep working.'],
+        ['q' => 'Can I choose the picture a link shows when I share it?', 'a' => 'Yes. Set a title, description and image on the link, and apps such as WhatsApp, Facebook, X and LinkedIn show them.', 'link' => ['See how to change a preview', route('guides.link-previews')]],
         ['q' => 'What do you record when someone clicks?', 'a' => 'The time, IP address, approximate location, device, browser, operating system and referring page.', 'link' => ['The privacy policy has the details', route('privacy')]],
         ['q' => 'Are bots counted?', 'a' => 'Clicks from bots we recognise are left out of your numbers. No bot filter catches everything.'],
         ['q' => 'How do teams work?', 'a' => 'Create a team, add people who already have an account, and switch to the team to work on its links together.'],

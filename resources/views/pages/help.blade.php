@@ -10,6 +10,7 @@
         'domains'   => 'How to connect your own domain',
         'analytics' => 'How to read the analytics',
         'qr-codes'  => 'How to make a QR code',
+        'previews'  => 'How to change a link\'s preview',
         'teams'     => 'How to work with a team',
         'account'   => 'How to manage your account',
         'redirects' => 'Redirects and search engines',
@@ -20,6 +21,7 @@
 @section('content')
 <div class="shell">
     <x-public.page-header eyebrow="Help" title="How can we help?" lead="Short guides to the main tasks. If yours is not here, write to us.">
+        <a href="{{ route('guides') }}" class="btn btn-dark">Read the guides</a>
         <a href="{{ route('contact') }}" class="btn btn-light">Contact us <x-ui.icon name="arrow_outward" /></a>
     </x-public.page-header>
 
@@ -56,7 +58,7 @@
                     <li>Add a TXT record with the code as its value. Its name is your domain with <code>_verify.</code> in front, for example <code>_verify.go.example.com</code>.</li>
                     <li>Come back and choose <strong>Verify</strong>. DNS changes can take a while to spread, so try again later if it fails.</li>
                 </ol>
-                <p>Custom domains are part of the paid plans. Once yours is verified, we request an SSL certificate for the domain, and you can select it when you create a link.</p>
+                <p>Custom domains are part of the paid plans. Once yours is verified, we request an SSL certificate for the domain, and you can select it when you create a link. The guide to <a href="{{ route('guides.custom-domain') }}">using your own domain</a> shows the records in full and what to check if verification fails.</p>
             </section>
 
             <section class="prose-glass mt-10" id="analytics">
@@ -74,7 +76,12 @@
             <section class="prose-glass mt-10" id="qr-codes">
                 <h2>How to make a QR code</h2>
                 <p>QR codes are part of the paid plans. Open a link, go to its QR code, choose the colours, size and format, and generate it. Then download the file. Someone who scans the code opens your short link, so the scan is counted as a click.</p>
-                <p>Test the code with your phone before you print it. Dark on light is the easiest to scan.</p>
+                <p>Test the code with your phone before you print it. Dark on light is the easiest to scan. There are more tips in the guide to <a href="{{ route('guides.qr-code') }}">QR codes you can change later</a>.</p>
+            </section>
+
+            <section class="prose-glass mt-10" id="previews">
+                <h2>How to change a link's preview</h2>
+                <p>Create or edit a link and fill in the title, description and image under <strong>Preview when shared</strong>. Apps such as WhatsApp and Facebook then show those. Leave them empty to show the preview of the page the link opens. The guide to <a href="{{ route('guides.link-previews') }}">link previews</a> covers image sizes and previews that do not update.</p>
             </section>
 
             <section class="prose-glass mt-10" id="teams">
