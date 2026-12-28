@@ -8,7 +8,9 @@
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('app.links.show', $link->ulid) }}" class="max-w-full truncate text-sm font-semibold text-ink hover:text-accent">{{ $link->title ?: $link->short_code }}</a>
 
-                @if($link->is_expired)
+                @if($link->isBlocked())
+                    <x-app.badge tone="red" icon="block">Blocked</x-app.badge>
+                @elseif($link->is_expired)
                     <x-app.badge tone="red" icon="schedule">Expired</x-app.badge>
                 @elseif($link->is_active)
                     <x-app.badge tone="green" icon="check">Active</x-app.badge>

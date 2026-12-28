@@ -3,53 +3,46 @@
 namespace App\Services;
 
 use App\Models\Link;
-use App\Models\Setting;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class SpamDetectionService
 {
-    /** Clicks from a single IP per link within this window triggers flagging */
+    /** Clicks from a single IP per link within this window are worth a look */
     private const VELOCITY_WINDOW_MINUTES = 60;
     private const VELOCITY_THRESHOLD      = 500;
 
     /**
-     * Inspect a link after a new click and flag it as spam if thresholds are met.
+     * Report unusual traffic on a link after a new click.
      * This is called inside the queued RecordClickAction — non-blocking.
+     *
+     * It only writes to the log. A marked link stops opening, so marking it for its
+     * traffic would let anyone take down a link by reloading it.
      */
     public function inspect(Link $link, string $ipAddress): void
     {
-        // 1. Destination URL blocklist check
-        if ($this->isBlocklistedDestination($link->destination_url)) {
-            $this->flagLink($link, 'blocklist');
-            return;
-        }
+        $count = DB::table('link_clicks')
+            ->where('link_id', $link->id)
+            ->where('ip_address', $ipAddress)
+            ->where('clicked_at', '>=', now()->subMinutes(self::VELOCITY_WINDOW_MINUTES))
+            ->count();
 
-        // 2. Click velocity per IP
-        if ($this->exceedsVelocityThreshold($link->id, $ipAddress)) {
-            $this->flagLink($link, 'velocity');
+        // Exactly the threshold, so that a burst is logged once and not on every click.
+        if ($count === self::VELOCITY_THRESHOLD) {
+            Log::notice('Unusual number of clicks from one address', [
+                'link_id'    => $link->id,
+                'short_code' => $link->short_code,
+            ]);
         }
     }
 
-    // ─── Private Helpers ─────────────────────────────────────────────────────
-
-    private function isBlocklistedDestination(string $url): bool
+    /** Whether the URL is on a blocked website or one of its subdomains. */
+    public function isBlocklistedDestination(string $url): bool
     {
-        $raw = Cache::rememberForever('setting:spam.blocklist', fn () =>
-            Setting::query()->where('group', 'spam')->where('key', 'blocklist')->value('value')
-        );
+        $host = rtrim(strtolower((string) parse_url($url, PHP_URL_HOST)), '.');
 
-        if (! $raw) {
-            return false;
-        }
-
-        $domains = array_filter(array_map('trim', explode("\n", $raw)));
-
-        $host = parse_url(strtolower($url), PHP_URL_HOST) ?? '';
-
-        foreach ($domains as $blocked) {
-            if (str_ends_with($host, strtolower($blocked))) {
+        foreach ($this->blocklist() as $blocked) {
+            if ($host === $blocked || str_ends_with($host, '.' . $blocked)) {
                 return true;
             }
         }
@@ -57,29 +50,26 @@ class SpamDetectionService
         return false;
     }
 
-    private function exceedsVelocityThreshold(int $linkId, string $ipAddress): bool
+    /** @return string[] */
+    public function blocklist(): array
     {
-        $count = DB::table('link_clicks')
-            ->where('link_id', $linkId)
-            ->where('ip_address', $ipAddress)
-            ->where('clicked_at', '>=', now()->subMinutes(self::VELOCITY_WINDOW_MINUTES))
-            ->count();
-
-        return $count >= self::VELOCITY_THRESHOLD;
+        return $this->parseBlocklist((string) setting('spam.blocklist', ''));
     }
 
-    private function flagLink(Link $link, string $reason): void
+    /**
+     * Turns what an admin typed, one website per line, into plain domains.
+     * A pasted address such as "https://www.bad.example/page" becomes "bad.example".
+     *
+     * @return string[]
+     */
+    public function parseBlocklist(string $text): array
     {
-        if ($link->is_spam_detected) {
-            return; // already flagged
-        }
-
-        $link->updateQuietly(['is_spam_detected' => true]);
-
-        Log::notice('Link flagged as spam', [
-            'link_id'    => $link->id,
-            'short_code' => $link->short_code,
-            'reason'     => $reason,
-        ]);
+        return collect(preg_split('/[\s,]+/', strtolower($text), flags: PREG_SPLIT_NO_EMPTY))
+            ->map(fn (string $line) => (string) parse_url(str_contains($line, '://') ? $line : "http://{$line}", PHP_URL_HOST))
+            ->map(fn (string $host) => preg_replace('/^(\*\.|www\.)/', '', trim($host, '.')))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 }

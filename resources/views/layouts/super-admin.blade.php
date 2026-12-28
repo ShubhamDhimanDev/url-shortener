@@ -68,6 +68,7 @@
 
             <x-sa-nav-link :href="route('super-admin.users.index')" icon="person" :active="request()->routeIs('super-admin.users.*')">Users</x-sa-nav-link>
             <x-sa-nav-link :href="route('super-admin.teams.index')" icon="groups" :active="request()->routeIs('super-admin.teams.*')">Teams</x-sa-nav-link>
+            <x-sa-nav-link :href="route('super-admin.links.index')" icon="link" :active="request()->routeIs('super-admin.links.*')">Links</x-sa-nav-link>
 
             <div class="text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500 font-bold px-3 pt-5 pb-2">Billing</div>
 

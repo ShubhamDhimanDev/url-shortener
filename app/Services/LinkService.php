@@ -14,22 +14,10 @@ use Illuminate\Support\Facades\Storage;
 
 class LinkService
 {
-    private const PRIVATE_IP_PATTERNS = [
-        '/^127\./',                         // loopback
-        '/^10\./',                          // RFC 1918
-        '/^192\.168\./',                    // RFC 1918
-        '/^172\.(1[6-9]|2\d|3[01])\./',    // RFC 1918
-        '/^::1$/',                          // IPv6 loopback
-        '/^fc00:/i',                        // IPv6 ULA
-    ];
-
-    private const BLOCKED_HOSTS = [
-        'localhost',
-        '0.0.0.0',
-    ];
+    public function __construct(private readonly SpamDetectionService $spam) {}
 
     /**
-     * Validate a destination URL — blocks private IPs, localhost and blank.
+     * Validate a destination URL: only public http(s) addresses that are not on the blocklist.
      *
      * @throws \InvalidArgumentException
      */
@@ -37,20 +25,26 @@ class LinkService
     {
         $parsed = parse_url($url);
 
-        if (! $parsed || empty($parsed['host'])) {
-            throw new \InvalidArgumentException('Invalid destination URL.');
+        if (! $parsed || empty($parsed['host']) || ! in_array(strtolower($parsed['scheme'] ?? ''), ['http', 'https'], true)) {
+            throw new \InvalidArgumentException('The destination must be a web address that starts with http:// or https://.');
         }
 
-        $host = strtolower($parsed['host']);
+        $host = rtrim(strtolower(trim($parsed['host'], '[]')), '.');
+        $isIp = filter_var($host, FILTER_VALIDATE_IP) !== false;
 
-        if (in_array($host, self::BLOCKED_HOSTS, true)) {
-            throw new \InvalidArgumentException("Destination '{$host}' is not allowed.");
+        // Browsers also read "127.1", "2130706433" and "0x7f.1" as IP addresses.
+        $isDisguisedIp = ! $isIp && preg_match('/(^|\.)(\d+|0x[0-9a-f]*)$/', $host);
+        $isPrivateIp   = $isIp && ! filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+
+        // "::ffff:127.0.0.1" is an IPv4 address in IPv6 form. No public website is linked that way.
+        $isDisguisedIp = $isDisguisedIp || str_starts_with($host, '::ffff:');
+
+        if ($host === 'localhost' || str_ends_with($host, '.localhost') || $isDisguisedIp || $isPrivateIp) {
+            throw new \InvalidArgumentException('The destination must be a public website, not a private network address.');
         }
 
-        foreach (self::PRIVATE_IP_PATTERNS as $pattern) {
-            if (preg_match($pattern, $host)) {
-                throw new \InvalidArgumentException('Destination points to a private network address.');
-            }
+        if ($this->spam->isBlocklistedDestination($url)) {
+            throw new \InvalidArgumentException('Links to this website are not allowed because it has been reported as harmful.');
         }
     }
 
@@ -124,7 +118,7 @@ class LinkService
         if ($team) {
             $query->where('team_id', $team->id);
         } else {
-            $query->where('user_id', $user->id);
+            $query->where('user_id', $user->id)->whereNull('team_id');
         }
 
         $domain = $query->first();
