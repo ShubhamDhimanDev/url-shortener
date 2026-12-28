@@ -20,4 +20,7 @@ return [
         'country' => 'India',
     ],
 
+    // Proves to Google Search Console that the site is ours. Google checks it again from time to time, so keep it.
+    'google_site_verification' => 'y3Zj_9NrQavGTwbN8xB4asu9MtIrTJ5WyVuScP3xfNU',
+
 ];
