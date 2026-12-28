@@ -2,6 +2,7 @@
 
 namespace App\Mcp;
 
+use App\Models\ActivityLog;
 use App\Models\Invoice;
 use App\Models\Link;
 use App\Models\Plan;
@@ -15,6 +16,18 @@ use App\Models\User;
  */
 class Describe
 {
+    public static function activity(ActivityLog $entry): array
+    {
+        return [
+            'at'      => $entry->created_at?->toIso8601String(),
+            'by'      => $entry->actorName() . ($entry->isByClaude() ? ' through Claude' : ''),
+            'what'    => $entry->description,
+            // A super admin who was signed in as this customer.
+            'signed_in_as' => $entry->properties['signed_in_as'] ?? null,
+            'details' => $entry->isByClaude() ? $entry->properties : $entry->changeLines(),
+        ];
+    }
+
     public static function user(User $user): array
     {
         return [

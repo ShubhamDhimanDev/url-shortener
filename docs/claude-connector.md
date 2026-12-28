@@ -11,7 +11,7 @@ In Claude Code: `claude mcp add --transport http url-shortener https://url.insan
 
 ## Cut it off
 
-**Super admin > Claude** lists every connection with a Disconnect button, and every change that Claude made. A connection also ends when its super admin changes their password, loses the role or is deactivated, and after 30 days without use.
+**Super admin > Claude** lists every connection with a Disconnect button, and every change that Claude made in the last 90 days. **Super admin > Activity** shows them between everyone else's actions. A connection also ends when its super admin changes their password, loses the role or is deactivated, and after 30 days without use.
 
 ## What it cannot do
 

@@ -114,6 +114,7 @@
 
             <x-sa-nav-link :href="route('super-admin.analytics.index')" icon="bar_chart" :active="request()->routeIs('super-admin.analytics.*')">Analytics</x-sa-nav-link>
             <x-sa-nav-link :href="route('super-admin.settings.index')" icon="settings" :active="request()->routeIs('super-admin.settings.*')">Settings</x-sa-nav-link>
+            <x-sa-nav-link :href="route('super-admin.activity.index')" icon="history" :active="request()->routeIs('super-admin.activity.*')">Activity</x-sa-nav-link>
             <x-sa-nav-link :href="route('super-admin.claude.index')" icon="smart_toy" :active="request()->routeIs('super-admin.claude.*')">Claude</x-sa-nav-link>
         </nav>
 

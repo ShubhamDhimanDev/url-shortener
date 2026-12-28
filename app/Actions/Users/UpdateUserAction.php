@@ -26,7 +26,7 @@ class UpdateUserAction
         }
 
         if (filled($data['role'] ?? null)) {
-            $user->syncRoles([$data['role']]);
+            $user->changeRole($data['role']);
         }
     }
 }

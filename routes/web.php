@@ -19,6 +19,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SuperAdmin\ActivityController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsController;
 use App\Http\Controllers\SuperAdmin\ClaudeController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -338,6 +339,9 @@ Route::prefix('super-admin')
         // Settings
         Route::get('/settings',  [SuperAdminSettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings',  [SuperAdminSettingsController::class, 'update'])->name('settings.update');
+
+        // Activity log
+        Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
 
         // Claude connector
         Route::get('/claude',                    [ClaudeController::class, 'index'])->name('claude.index');

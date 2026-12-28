@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\ActivityRecorder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,7 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function login(LoginRequest $request): RedirectResponse
+    public function login(LoginRequest $request, ActivityRecorder $activity): RedirectResponse
     {
         $this->checkRateLimit($request);
 
@@ -50,6 +51,8 @@ class LoginController extends Controller
 
         // Reject inactive accounts
         if (! $user->is_active) {
+            $activity->record('account.sign_in_refused', "Tried to sign in to deactivated account {$user->email}", $user);
+
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -59,6 +62,8 @@ class LoginController extends Controller
 
         // Record last login timestamp
         $user->update(['last_login_at' => now()]);
+
+        $activity->record('account.signed_in', 'Signed in', $user);
 
         $request->session()->regenerate();
 

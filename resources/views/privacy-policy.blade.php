@@ -44,6 +44,7 @@
             <li><strong>Your teams:</strong> team names, members and their roles, and the email addresses you invite.</li>
             <li><strong>Your plan:</strong> the plan you picked and its dates. We do not collect card or bank details, because online payment is not open yet.</li>
             <li><strong>Your session:</strong> the IP address and browser you are signed in with, and when you were last active.</li>
+            <li><strong>Your activity:</strong> a log of what you do in your account and when, such as signing in or changing a link, a team or your email address. Other customers cannot see it. It does not hold your passwords or IP address.</li>
         </ul>
     </section>
 
@@ -73,7 +74,7 @@
         <ul>
             <li>To run the service: sign you in, redirect links, show click analytics and connect domains.</li>
             <li>To send the emails the service needs, such as address confirmation, password resets, team invitations and notices about your links or plan.</li>
-            <li>To find spam, abuse and faults.</li>
+            <li>To find spam, abuse and faults, for example with the activity log.</li>
             <li>To meet legal duties.</li>
         </ul>
         <p>We do not sell personal data, and we do not use it for advertising.</p>
@@ -106,6 +107,7 @@
     <section class="prose-glass mt-10" id="retention">
         <h2>How long we keep it</h2>
         <p>We keep account data, links and click records for as long as the service needs them. They are not deleted automatically after a fixed time.</p>
+        <p>The activity log is the exception: its entries are deleted after {{ \App\Models\ActivityLog::KEEP_DAYS }} days, also if you delete your account before that.</p>
         <p>When you delete a link or your account, it is closed at once, but a hidden copy stays in our database until we erase it. Write to us if you want it erased sooner. We may keep records that the law requires us to keep.</p>
         <p>Links you leave active keep redirecting after you delete your account. Delete them first if you want them to stop.</p>
     </section>

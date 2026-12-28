@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\ActivityRecorder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -39,7 +40,8 @@ abstract class AdminTool extends Tool
         $input = $request->all();
 
         try {
-            $result = $this->run($input, $request->user());
+            // Logged below as one entry, instead of one for each record that it changes.
+            $result = app(ActivityRecorder::class)->pause(fn () => $this->run($input, $request->user()));
         } catch (HttpExceptionInterface $e) {
             // A rule of the super admin pages, such as "Cannot delete a super admin."
             return Response::error($e->getMessage());

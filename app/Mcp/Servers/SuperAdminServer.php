@@ -37,6 +37,7 @@ class SuperAdminServer extends Server
         Platform\GetAnalytics::class,
         Platform\ListSettings::class,
         Platform\UpdateSetting::class,
+        Platform\ListActivity::class,
 
         Users\ListUsers::class,
         Users\GetUser::class,

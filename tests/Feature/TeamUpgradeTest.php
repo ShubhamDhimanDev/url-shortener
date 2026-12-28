@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ActivityLog;
 use App\Models\Domain;
 use App\Models\Link;
 use App\Models\LinkTag;
@@ -49,6 +50,8 @@ test('upgrading moves links, domains and tags of this customer only', function (
         ->and($this->tag->fresh()->team_id)->toBe($team->id)
         ->and($other->fresh()->team_id)->toBeNull()
         ->and($this->user->fresh()->hasRole('team_owner'))->toBeTrue();
+
+    expect(ActivityLog::latest('id')->take(2)->pluck('description')->all())->toBe(['Moved 1 link and 1 domain to team Studio', 'Created team Studio']);
 
     $this->get('/app/links')->assertSee('mine');
     $this->get('/app/profile')->assertSee('You own Studio.')->assertDontSee('Upgrade to a team');
