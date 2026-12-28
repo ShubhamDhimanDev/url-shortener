@@ -109,17 +109,6 @@ sudo -u powerhouse php artisan db:seed --force
 
 This creates the super admin `admin@platform.test` with the password `password`, which is visible in this repository. Change both right away, also if an existing database was seeded this way.
 
-### 6. Optional: refuse links to dangerous websites
-
-New and edited links are checked with [Google Web Risk](https://cloud.google.com/web-risk/docs/quickstart) once there is a key. In a Google Cloud project with billing turned on, enable the **Web Risk API**, create an API key, and restrict the key to that API. Then run this as `root` with the key in place of `<key>`:
-
-```bash
-printf '\nGOOGLE_WEB_RISK_KEY=%s\n' '<key>' >> /home/powerhouse/web/url.insanedev.in/private/shared/.env
-sudo -u powerhouse php /home/powerhouse/web/url.insanedev.in/public_html/current/artisan optimize
-```
-
-The app makes at most 3,000 lookups a day, which stays inside Google's 100,000 free ones a month. If Google does not answer, the link is allowed and a warning goes to the log.
-
 ## Go back to the previous release
 
 Run as `powerhouse`. This does not undo database migrations.

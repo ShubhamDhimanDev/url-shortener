@@ -65,8 +65,6 @@ class CreateLinkAction
             $domainId = $domain->id;
         }
 
-        $this->linkService->checkDestinationIsSafe($data['destination_url']);
-
         // ── 5. Password ──────────────────────────────────────────────────────
         $password             = null;
         $isPasswordProtected  = false;

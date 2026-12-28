@@ -86,9 +86,6 @@
             <li><strong>Razorpay.</strong> If you start a paid plan, we send Razorpay your name and email address (for a team, the team's name and its owner's email address) to create a customer record. No payment is taken at this point. See the <a href="https://razorpay.com/privacy/" rel="noopener noreferrer" target="_blank">Razorpay privacy policy</a>.</li>
             <li><strong>Your team.</strong> Members of a team can see the team's links, their analytics, and each other's names and email addresses.</li>
             <li><strong>Let's Encrypt.</strong> When you connect a domain, its name is sent to Let's Encrypt to issue the certificate, and appears in public certificate logs.</li>
-            @if(filled(config('services.web_risk.key')))
-                <li><strong>Google Web Risk.</strong> When you create a link or change where it goes, we send its destination address to Google to check it against lists of suspected dangerous websites. The lists are not perfect: they can miss a harmful site or include a safe one. We do not send your name, email address or IP address with it.</li>
-            @endif
             <li><strong>Google Fonts.</strong> Our pages load an icon font from Google, so Google receives your IP address and browser details when you visit them. See the <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google privacy policy</a>.</li>
             <li><strong>Authorities.</strong> We hand over data when the law requires it.</li>
         </ul>

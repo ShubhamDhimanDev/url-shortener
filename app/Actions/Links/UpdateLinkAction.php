@@ -31,10 +31,6 @@ class UpdateLinkAction
             $this->linkService->resolveCustomDomain((int) $data['domain_id'], $link->user, $link->team);
         }
 
-        if (isset($data['destination_url']) && $data['destination_url'] !== $link->destination_url) {
-            $this->linkService->checkDestinationIsSafe($data['destination_url']);
-        }
-
         $updates = Arr::except($data, ['password', 'remove_password', 'tag_ids', 'og_image', 'og_image_file', 'remove_og_image']);
 
         // A blank password keeps the current one; removing it is a separate choice.
