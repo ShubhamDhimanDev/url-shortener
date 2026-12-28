@@ -51,8 +51,7 @@ class WebhookController extends Controller
             $driver->handleWebhook($request);
         } catch (\Throwable $e) {
             Log::error("WebhookController: Error handling webhook for [{$gateway}]", [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'exception' => $e,
             ]);
 
             // Return 500 so the gateway retries

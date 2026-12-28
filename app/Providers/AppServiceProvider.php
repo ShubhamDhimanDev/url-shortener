@@ -13,9 +13,13 @@ use App\Observers\SubscriptionObserver;
 use App\Observers\UserObserver;
 use App\Services\ActivityRecorder;
 use App\Services\Analytics\AnalyticsService;
+use App\Services\ErrorRecorder;
 use App\Services\Payment\PaymentGatewayManager;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\Events\Failed;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
@@ -42,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
 
         // One instance, because it can be paused.
         $this->app->singleton(ActivityRecorder::class);
+
+        // One instance, because it remembers which exceptions it has.
+        $this->app->singleton(ErrorRecorder::class);
 
         // Before Passport adds its routes. Only the sign-in that Claude uses is needed.
         Passport::$deviceCodeGrantEnabled = false;
@@ -70,6 +77,12 @@ class AppServiceProvider extends ServiceProvider
         Link::observe(LinkObserver::class);
         User::observe(UserObserver::class);
         Subscription::observe(SubscriptionObserver::class);
+
+        // ── Errors ───────────────────────────────────────────────────────────
+        // For Super admin > Errors. The log file keeps working as before.
+        Event::listen(MessageLogged::class, [ErrorRecorder::class, 'logged']);
+        Event::listen(JobFailed::class, [ErrorRecorder::class, 'jobFailed']);
+        Event::listen(JobExceptionOccurred::class, [ErrorRecorder::class, 'jobStumbled']);
 
         // ── Claude connector ─────────────────────────────────────────────────
         // Claude renews its access by itself, and has to sign in again after 30 days without use.

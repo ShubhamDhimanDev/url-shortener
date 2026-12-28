@@ -165,7 +165,7 @@ class RazorpayDriver implements PaymentGatewayInterface
             Log::error('RazorpayDriver: cancelSubscription failed', [
                 'subscription_id'            => $subscription->id,
                 'gateway_subscription_id'    => $subscription->gateway_subscription_id,
-                'error'                      => $e->getMessage(),
+                'exception'                  => $e,
             ]);
 
             return false;
