@@ -1,0 +1,52 @@
+@php
+    // A section of the home page is used until the page itself exists.
+    $to = fn (string $name, string $anchor) => Route::has($name) ? route($name) : route('home') . $anchor;
+
+    $links = array_filter([
+        ['Home', route('home'), 'home'],
+        ['Features', $to('features', '#features'), 'features'],
+        ['How it works', route('home') . '#how-it-works', null],
+        ['Pricing', $to('pricing', '#pricing'), 'pricing'],
+        ['Help', $to('help', '#faq'), 'help'],
+        Route::has('contact') ? ['Contact', route('contact'), 'contact'] : null,
+    ]);
+    $isCurrent = fn (?string $name) => $name && request()->routeIs($name);
+@endphp
+
+<header class="sticky top-3 z-40 pt-3" x-data="{ open: false }" @keydown.escape.window="open = false">
+    <div class="shell">
+        <div class="glass-float flex items-center justify-between gap-4 rounded-panel p-2.5 sm:px-4">
+            <a href="{{ route('home') }}" class="rounded-xl"><x-ui.logo tagline="Short links and QR codes" /></a>
+
+            <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+                @foreach ($links as [$label, $url, $name])
+                    <a href="{{ $url }}" class="nav-link" @if ($isCurrent($name)) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+
+            <div class="flex items-center gap-1.5">
+                @auth
+                    <a href="{{ route('app.dashboard') }}" class="btn btn-light btn-sm">Dashboard <x-ui.icon name="arrow_outward" /></a>
+                @else
+                    <a href="{{ route('login') }}" class="nav-link hidden sm:block">Sign in</a>
+                    <a href="{{ route('register') }}" class="btn btn-light btn-sm hidden sm:inline-flex">Sign up <x-ui.icon name="arrow_outward" /></a>
+                @endauth
+                <button type="button" class="btn btn-light btn-icon lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="mobile-menu" aria-label="Menu">
+                    <x-ui.icon name="menu" x-text="open ? 'close' : 'menu'" />
+                </button>
+            </div>
+        </div>
+
+        <nav id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms class="glass mt-2 grid gap-1 p-3 lg:hidden" aria-label="Main, mobile">
+            @foreach ($links as [$label, $url, $name])
+                <a href="{{ $url }}" class="nav-link py-3" @click="open = false">{{ $label }}</a>
+            @endforeach
+            @guest
+                <div class="mt-2 grid grid-cols-2 gap-2 sm:hidden">
+                    <a href="{{ route('login') }}" class="btn btn-light">Sign in</a>
+                    <a href="{{ route('register') }}" class="btn btn-dark">Sign up</a>
+                </div>
+            @endguest
+        </nav>
+    </div>
+</header>

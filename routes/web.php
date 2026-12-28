@@ -13,6 +13,7 @@ use App\Http\Controllers\App\LinkController;
 use App\Http\Controllers\App\ProfileController;
 use App\Http\Controllers\App\QrCodeController;
 use App\Http\Controllers\App\TeamController as AppTeamController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -26,9 +27,7 @@ use App\Http\Controllers\SuperAdmin\UserController as SuperAdminUserController;
 use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/privacy-policy',   fn () => view('privacy-policy'))->name('privacy');
 Route::get('/terms-of-service', fn () => view('terms-of-service'))->name('terms');
