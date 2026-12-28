@@ -15,18 +15,15 @@ class UpdateLinkAction
      */
     public function execute(Link $link, array $data): Link
     {
-        $updates = Arr::except($data, ['password', 'tag_ids']);
+        $updates = Arr::except($data, ['password', 'remove_password', 'tag_ids']);
 
-        // Handle password changes
-        if (array_key_exists('password', $data)) {
-            if (! empty($data['password'])) {
-                $updates['password']            = Hash::make($data['password']);
-                $updates['is_password_protected'] = true;
-            } else {
-                // Password cleared
-                $updates['password']            = null;
-                $updates['is_password_protected'] = false;
-            }
+        // A blank password keeps the current one; removing it is a separate choice.
+        if (! empty($data['password'])) {
+            $updates['password']              = Hash::make($data['password']);
+            $updates['is_password_protected'] = true;
+        } elseif (! empty($data['remove_password'])) {
+            $updates['password']              = null;
+            $updates['is_password_protected'] = false;
         }
 
         $link->update($updates);

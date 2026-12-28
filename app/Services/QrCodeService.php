@@ -12,6 +12,12 @@ class QrCodeService
 {
     private const STORAGE_DIR = 'qrcodes';
 
+    /** PNG files, and the logo in them, are drawn by the imagick extension. */
+    public static function canMakePng(): bool
+    {
+        return extension_loaded('imagick');
+    }
+
     /**
      * Generate (or regenerate) a QR code for a link and persist metadata.
      *
@@ -28,7 +34,7 @@ class QrCodeService
         $foreground = $options['foreground_color'] ?? '#000000';
         $background = $options['background_color'] ?? '#ffffff';
         $size       = (int) ($options['size']      ?? 300);
-        $format     = $options['format']            ?? 'png';
+        $format     = $options['format']            ?? (self::canMakePng() ? 'png' : 'svg');
         $logoUrl    = $options['logo_url']          ?? null;
 
         $shortUrl = $link->short_url;
