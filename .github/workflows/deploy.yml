@@ -66,6 +66,9 @@ jobs:
       - name: Install production PHP packages
         run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
 
+      - name: Stamp the release
+        run: echo "$GITHUB_SHA" > public/build/release.txt
+
       - name: Set up SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -98,10 +101,14 @@ jobs:
       - name: Activate the release
         run: ssh vps "bash ~/web/$DOMAIN/private/incoming/deploy/activate.sh $DOMAIN $PHP_VERSION"
 
-      - name: Check that the site is up
+      - name: Check that the new release is live
         run: |
-          if ! curl --fail --silent --show-error --output /dev/null \
-              --retry 5 --retry-delay 5 --retry-all-errors --max-time 20 "https://$DOMAIN/up"; then
-            echo "::error::The release is on the server, but https://$DOMAIN/up does not answer. On a first deploy, set the document root as described in docs/deployment.md."
+          get() { curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors --max-time 20 "https://$DOMAIN$1"; }
+          if [ "$(get "/build/release.txt?$GITHUB_SHA")" != "$GITHUB_SHA" ]; then
+            echo "::error::The release is on the server, but https://$DOMAIN does not serve it. On a first deploy, set the document root as described in docs/deployment.md."
+            exit 1
+          fi
+          if ! get /up > /dev/null; then
+            echo "::error::The release is live, but https://$DOMAIN/up reports an error. See private/shared/storage/logs on the VPS."
             exit 1
           fi

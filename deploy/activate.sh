@@ -33,6 +33,11 @@ command -v "$php" > /dev/null || fail "$php is not installed. Set the PHP_VERSIO
 [ -f "$shared/.env" ] || fail "$shared/.env does not exist. See docs/deployment.md."
 grep -Eq '^APP_KEY=.+' "$shared/.env" || fail "APP_KEY is empty in $shared/.env. See docs/deployment.md."
 
+# A relative or default SQLite path would sit inside the release and be replaced with it.
+if grep -Eq '^DB_CONNECTION="?sqlite' "$shared/.env" && ! grep -Eq "^DB_DATABASE=\"?$shared/" "$shared/.env"; then
+    fail "with SQLite, DB_DATABASE in $shared/.env must be a file under $shared, or each deploy would lose the data."
+fi
+
 mkdir -p "$shared"/storage/{app/{public,private},logs,framework/{cache/data,sessions,views}}
 
 ln -s "$shared/.env" "$incoming/.env"

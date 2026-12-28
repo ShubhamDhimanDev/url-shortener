@@ -44,54 +44,45 @@ These optional repository **variables** override the defaults:
 | `VPS_PORT` | `22` |
 | `PHP_VERSION` | `8.3` (run `ls /etc/php` to see what is installed) |
 
-### 2. Create the production settings
+### 2. Put the production settings in place
 
-If the app already runs on this server, copy its `.env` and `storage` folder into `private/shared`, and keep its `APP_KEY` and database. Otherwise create a database (HestiaCP adds the `powerhouse_` prefix to both names):
-
-```bash
-v-add-database powerhouse url url '<a strong password>'
-```
-
-Then create the file:
+**The app already runs on this server.** Find its folder. It is the document root shown here, without `/public` at the end:
 
 ```bash
-cd /home/powerhouse/web/url.insanedev.in/private
-sudo -u powerhouse mkdir -p shared
-sudo -u powerhouse nano shared/.env
-chmod 600 shared/.env
+v-list-web-domain powerhouse url.insanedev.in
 ```
 
-Start from `.env.example` and change at least these:
+Copy its settings and stored files. This keeps the same `APP_KEY` and database:
 
-```ini
-APP_NAME="URL Shortener"
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://url.insanedev.in
-APP_KEY=                # output of: echo "base64:$(openssl rand -base64 32)"
-
-DB_CONNECTION=mysql
-DB_HOST=localhost
-DB_DATABASE=powerhouse_url
-DB_USERNAME=powerhouse_url
-DB_PASSWORD=
+```bash
+old=<that folder>
+shared=/home/powerhouse/web/url.insanedev.in/private/shared
+mkdir -p $shared
+cp -a $old/.env $old/storage $shared/
+chown -R powerhouse:powerhouse $shared
+chmod 600 $shared/.env
+grep -E '^(APP_ENV|APP_DEBUG|APP_URL|DB_CONNECTION|DB_DATABASE)=' $shared/.env
 ```
 
-Mail and payment keys go in this file too. A change to it takes effect on the next deploy, or after `php artisan optimize` in `public_html/current`.
+Check the last output: `APP_ENV` should be `production`, `APP_DEBUG` should be `false` and `APP_URL` should be `https://url.insanedev.in`. If `DB_CONNECTION` is `sqlite`, also copy the database file into `private/shared` and set `DB_DATABASE` to its full new path.
 
-### 3. Deploy, then point the domain at the app
+**On a new server,** create a database with `v-add-database powerhouse url url '<a strong password>'` (HestiaCP adds the `powerhouse_` prefix to both names). Then create `private/shared/.env` from `.env.example`, owned by `powerhouse`, with the production values and an `APP_KEY` from `echo "base64:$(openssl rand -base64 32)"`.
 
-Run the workflow. On the first run, the last step fails because the domain still serves the old folder. Now switch it:
+A later change to `.env` takes effect on the next deploy, or after `php8.3 artisan optimize` in `public_html/current`.
+
+### 3. Deploy, then point the domain at the new folder
+
+Back up the database first, because the deploy runs migrations on it. Then run the workflow. On this first run, only the last step should fail, because the domain still serves the old folder. Now switch it:
 
 ```bash
 v-change-web-domain-docroot powerhouse url.insanedev.in url.insanedev.in current/public
 ```
 
-Run the workflow again. All steps should pass.
+Run the workflow again. All steps should pass. To return to the old folder, run the same command with the old path under `public_html` in place of `current/public`.
 
 ### 4. Start the scheduler and the queue
 
-Emails and click analytics are queued, so they need the second job:
+Emails and click analytics are queued, so they need the second job. If jobs or workers for the old folder exist (`v-list-cron-jobs powerhouse`, or Supervisor), remove them first:
 
 ```bash
 app=/home/powerhouse/web/url.insanedev.in/public_html/current
@@ -106,7 +97,7 @@ cd /home/powerhouse/web/url.insanedev.in/public_html/current
 sudo -u powerhouse php8.3 artisan db:seed --force
 ```
 
-This creates the super admin `admin@platform.test` with the password `password`, which is visible in this repository. Change both right away.
+This creates the super admin `admin@platform.test` with the password `password`, which is visible in this repository. Change both right away, also if an existing database was seeded this way.
 
 ## Go back to the previous release
 
