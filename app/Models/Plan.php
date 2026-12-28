@@ -12,6 +12,26 @@ class Plan extends Model
 {
     use HasFactory, HasUlid, SoftDeletes;
 
+    /** Feature keys available for plan features. */
+    public const FEATURE_KEYS = [
+        'links_per_month',
+        'custom_domains_count',
+        'domain_whitelist',
+        'custom_subdomain',
+        'meta_tracking',
+        'google_tracking',
+        'analytics_level',
+        'qrcode',
+        'password_protected_links',
+        'geo_metrics',
+        'bot_detection',
+        'spam_detection',
+        'team_members_count',
+        'link_expiry',
+        'bulk_links',
+        'campaign_tracking',
+    ];
+
     protected $fillable = [
         'ulid',
         'name',
@@ -65,6 +85,25 @@ class Plan extends Model
     public static function free(): ?self
     {
         return static::query()->active()->where('price_monthly', 0)->where('price_yearly', 0)->orderBy('sort_order')->first();
+    }
+
+    /** @param  int[]  $planIds  in the order in which the plans are shown */
+    public static function reorder(array $planIds): void
+    {
+        foreach ($planIds as $sortOrder => $planId) {
+            static::where('id', $planId)->update(['sort_order' => $sortOrder]);
+        }
+    }
+
+    public function deleteAsAdmin(): void
+    {
+        abort_if(
+            $this->subscriptions()->whereIn('status', ['active', 'trialing'])->exists(),
+            422,
+            'Cannot delete a plan with active subscriptions.'
+        );
+
+        $this->delete();
     }
 
     public function isFree(): bool

@@ -11,6 +11,8 @@
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0",
+        "laravel/mcp": "^1.4",
+        "laravel/passport": "^13.15",
         "laravel/tinker": "^2.10.1",
         "razorpay/razorpay": "^2.9",
         "simplesoftwareio/simple-qrcode": "^4.2",

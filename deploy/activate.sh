@@ -45,6 +45,9 @@ ln -s ../storage/app/public "$incoming/public/storage"
 # The old release is still live here, so a failed migration leaves it running.
 php "$incoming/artisan" migrate --force
 
+# These sign the access that Claude gets (docs/claude-connector.md). New keys would disconnect it, so they are made once.
+[ -f "$shared/storage/oauth-private.key" ] || php "$incoming/artisan" passport:keys
+
 rm -rf "$previous"
 if [ -e "$current" ]; then
     mv "$current" "$previous"

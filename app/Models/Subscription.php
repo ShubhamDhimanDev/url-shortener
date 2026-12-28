@@ -14,6 +14,8 @@ class Subscription extends Model
 {
     use HasFactory, HasUlid, SoftDeletes;
 
+    public const STATUSES = ['trialing', 'active', 'past_due', 'cancelled', 'expired'];
+
     protected $fillable = [
         'ulid',
         'subscribable_type',
@@ -82,7 +84,31 @@ class Subscription extends Model
         return $query->where('subscribable_type', Team::class)->where('subscribable_id', $teamId);
     }
 
+    /** The filters of the super admin's subscription list: status, plan_id, gateway and search. */
+    public function scopeAdminFilter($query, array $filters)
+    {
+        foreach (['status', 'plan_id', 'gateway'] as $column) {
+            if ($value = $filters[$column] ?? null) {
+                $query->where($column, $value);
+            }
+        }
+
+        if ($search = $filters['search'] ?? null) {
+            $query->where('gateway_subscription_id', 'like', "%{$search}%");
+        }
+    }
+
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    /** Cancels it here only. The payment gateway is not told. */
+    public function cancelAsAdmin(): void
+    {
+        $this->update([
+            'status'       => 'cancelled',
+            'cancelled_at' => now(),
+            'ends_at'      => $this->current_period_end ?? now(),
+        ]);
+    }
 
     public function isActive(): bool
     {

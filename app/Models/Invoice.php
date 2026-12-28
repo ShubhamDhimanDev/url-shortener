@@ -12,6 +12,8 @@ class Invoice extends Model
 {
     use HasFactory, HasUlid;
 
+    public const STATUSES = ['draft', 'open', 'paid', 'void', 'uncollectible'];
+
     protected $fillable = [
         'ulid',
         'subscribable_type',
@@ -74,5 +76,32 @@ class Invoice extends Model
     public function scopeForTeam($query, int $teamId)
     {
         return $query->where('subscribable_type', Team::class)->where('subscribable_id', $teamId);
+    }
+
+    /** The filters of the super admin's invoice list: status, gateway and search. */
+    public function scopeAdminFilter($query, array $filters)
+    {
+        foreach (['status', 'gateway'] as $column) {
+            if ($value = $filters[$column] ?? null) {
+                $query->where($column, $value);
+            }
+        }
+
+        if ($search = $filters['search'] ?? null) {
+            $query->where(fn ($q) => $q
+                ->where('gateway_invoice_id', 'like', "%{$search}%")
+                ->orWhere('gateway_payment_id', 'like', "%{$search}%")
+                ->orWhere('ulid', $search));
+        }
+    }
+
+    // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    public function void(): void
+    {
+        abort_if($this->status === 'void', 422, 'Invoice is already voided.');
+        abort_if($this->status === 'paid', 422, 'Cannot void a paid invoice. Issue a refund instead.');
+
+        $this->update(['status' => 'void']);
     }
 }

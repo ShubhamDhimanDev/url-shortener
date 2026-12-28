@@ -125,6 +125,24 @@ class Link extends Model
         return $query->where('team_id', $teamId);
     }
 
+    /** The filters of the super admin's link list: search and status. */
+    public function scopeAdminFilter($query, array $filters)
+    {
+        if ($search = $filters['search'] ?? null) {
+            // A reported link is usually pasted as a whole address, so its last part is tried as the code.
+            $code = basename(rtrim($search, '/'));
+
+            $query->where(fn ($q) => $q
+                ->where('short_code', $code)
+                ->orWhere('destination_url', 'like', "%{$search}%")
+                ->orWhereHas('user', fn ($user) => $user->where('email', 'like', "%{$search}%")));
+        }
+
+        if (($filters['status'] ?? null) === 'blocked') {
+            $query->where('is_spam_detected', true);
+        }
+    }
+
     // ─── Accessors ───────────────────────────────────────────────────────────
 
     public function getShortUrlAttribute(): string

@@ -15,31 +15,12 @@ class SubscriptionController extends Controller
     public function index(Request $request): View
     {
         $query = Subscription::with(['plan', 'subscribable'])
-            ->withTrashed();
-
-        // Filter by status
-        if ($status = $request->input('status')) {
-            $query->where('status', $status);
-        }
-
-        // Filter by plan
-        if ($planId = $request->input('plan_id')) {
-            $query->where('plan_id', $planId);
-        }
-
-        // Filter by gateway
-        if ($gateway = $request->input('gateway')) {
-            $query->where('gateway', $gateway);
-        }
-
-        // Search by gateway subscription ID
-        if ($search = $request->input('search')) {
-            $query->where('gateway_subscription_id', 'like', "%{$search}%");
-        }
+            ->withTrashed()
+            ->adminFilter($request->all());
 
         $subscriptions = $query->latest()->paginate(25)->withQueryString();
         $plans         = Plan::orderBy('name')->get();
-        $statuses      = ['trialing', 'active', 'past_due', 'cancelled', 'expired'];
+        $statuses      = Subscription::STATUSES;
         $gateways      = Subscription::distinct()->pluck('gateway');
 
         return view('super-admin.subscriptions.index', compact(
@@ -74,11 +55,7 @@ class SubscriptionController extends Controller
 
     public function cancel(Subscription $subscription): RedirectResponse
     {
-        $subscription->update([
-            'status'       => 'cancelled',
-            'cancelled_at' => now(),
-            'ends_at'      => $subscription->current_period_end ?? now(),
-        ]);
+        $subscription->cancelAsAdmin();
 
         return back()->with('success', 'Subscription cancelled.');
     }
