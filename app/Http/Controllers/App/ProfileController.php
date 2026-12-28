@@ -32,13 +32,17 @@ class ProfileController extends Controller
         }
 
         // Handle email change
-        if (isset($data['email']) && $data['email'] !== $user->email) {
-            $data['email_verified_at'] = null; // observer handles sending verification
-        }
+        $emailChanged = $data['email'] !== $user->email;
 
         unset($data['avatar_file']); // prevent raw upload field from being saved
 
-        $user->update($data);
+        $user->update($data); // the observer marks a changed address as unverified
+
+        if ($emailChanged) {
+            $user->trySendVerificationEmail();
+
+            return redirect()->route('verification.notice');
+        }
 
         return back()->with('success', 'Profile updated successfully!');
     }

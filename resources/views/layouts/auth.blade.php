@@ -17,6 +17,7 @@
     @stack('styles')
 </head>
 <body>
+    <x-app.impersonation-banner />
     {{-- The images stick out of the card, so this clips them at the edge of the screen. --}}
     <div class="overflow-hidden">
     <main class="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
