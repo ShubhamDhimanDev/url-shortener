@@ -1,0 +1,107 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two deploys at once, and never cancel one halfway through.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DOMAIN: url.insanedev.in
+  SSH_USER: ${{ vars.VPS_USER || 'powerhouse' }}
+  SSH_HOST: ${{ vars.VPS_HOST || 'url.insanedev.in' }}
+  SSH_PORT: ${{ vars.VPS_PORT || '22' }}
+  PHP_VERSION: ${{ vars.PHP_VERSION || '8.3' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check that the deploy secrets are set
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$SSH_PRIVATE_KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Set the VPS_SSH_KEY and VPS_KNOWN_HOSTS repository secrets first. See docs/deployment.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: gd, intl, mbstring, pdo_mysql, pdo_sqlite, zip
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the front end
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run the tests
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+          rm .env
+
+      - name: Install production PHP packages
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts)
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          EOF
+
+      - name: Upload the release
+        run: |
+          tar -czf - \
+            --exclude=./.git --exclude=./.github --exclude=./node_modules \
+            --exclude=./tests --exclude=./storage --exclude=./.env \
+            . | ssh vps "set -e
+              cd ~/web/$DOMAIN/private
+              rm -rf incoming
+              mkdir incoming
+              tar -xzf - -C incoming"
+
+      - name: Activate the release
+        run: ssh vps "bash ~/web/$DOMAIN/private/incoming/deploy/activate.sh $DOMAIN $PHP_VERSION"
+
+      - name: Check that the site is up
+        run: |
+          if ! curl --fail --silent --show-error --output /dev/null \
+              --retry 5 --retry-delay 5 --retry-all-errors --max-time 20 "https://$DOMAIN/up"; then
+            echo "::error::The release is on the server, but https://$DOMAIN/up does not answer. On a first deploy, set the document root as described in docs/deployment.md."
+            exit 1
+          fi

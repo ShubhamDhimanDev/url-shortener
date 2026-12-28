@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+#
+# Puts an uploaded release live. The deploy workflow runs this on the VPS as the
+# HestiaCP user, after unpacking the release into private/incoming.
+#
+#   ~/web/<domain>/private/shared     .env and storage/, kept between releases
+#   ~/web/<domain>/private/incoming   the release being deployed
+#   ~/web/<domain>/private/previous   the release before this one
+#   ~/web/<domain>/public_html/current   the live release
+#
+# Releases are swapped by renaming real directories, not by a "current" symlink:
+# OPcache would keep serving the old target of a symlink until PHP-FPM reloads,
+# and reloading it needs root.
+#
+# Usage: activate.sh <domain> <php-version>
+
+set -euo pipefail
+
+domain=$1
+php=php$2
+private=$HOME/web/$domain/private
+shared=$private/shared
+incoming=$private/incoming
+previous=$private/previous
+current=$HOME/web/$domain/public_html/current
+
+fail() {
+    echo "Deploy stopped: $*" >&2
+    exit 1
+}
+
+command -v "$php" > /dev/null || fail "$php is not installed. Set the PHP_VERSION repository variable to one of: $(compgen -c php | grep -E '^php[0-9]+\.[0-9]+$' | sort -u | xargs)"
+[ -f "$shared/.env" ] || fail "$shared/.env does not exist. See docs/deployment.md."
+grep -Eq '^APP_KEY=.+' "$shared/.env" || fail "APP_KEY is empty in $shared/.env. See docs/deployment.md."
+
+mkdir -p "$shared"/storage/{app/{public,private},logs,framework/{cache/data,sessions,views}}
+
+ln -s "$shared/.env" "$incoming/.env"
+ln -s "$shared/storage" "$incoming/storage"
+ln -s ../storage/app/public "$incoming/public/storage"
+
+# The old release is still live here, so a failed migration leaves it running.
+"$php" "$incoming/artisan" migrate --force
+
+rm -rf "$previous"
+if [ -e "$current" ]; then
+    mv "$current" "$previous"
+fi
+mv "$incoming" "$current"
+
+# These caches contain absolute paths, so they are built at the final location.
+if ! "$php" "$current/artisan" optimize; then
+    mv "$current" "$incoming"
+    if [ -e "$previous" ]; then
+        mv "$previous" "$current"
+    fi
+    fail "could not build the caches. The previous release is live again."
+fi
+
+# Workers finish their current job, then exit. Cron starts new ones.
+"$php" "$current/artisan" queue:restart
+
+echo "Live: $current"
