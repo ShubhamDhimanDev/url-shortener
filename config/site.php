@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'contact_email' => env('CONTACT_EMAIL', 'shubham@insanedev.in'),
+    'contact_email' => env('CONTACT_EMAIL', 'support@insanedev.in'),
 
     // Who runs the service, as named on the About page and in the legal pages.
     'operator' => [

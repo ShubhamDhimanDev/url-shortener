@@ -14,6 +14,7 @@ use App\Http\Controllers\App\ProfileController;
 use App\Http\Controllers\App\QrCodeController;
 use App\Http\Controllers\App\TeamController as AppTeamController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -31,6 +32,13 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::get('/privacy-policy',   fn () => view('privacy-policy'))->name('privacy');
 Route::get('/terms-of-service', fn () => view('terms-of-service'))->name('terms');
+
+Route::view('/features', 'pages.features')->name('features');
+Route::view('/help',     'pages.help')->name('help');
+Route::view('/about',    'pages.about')->name('about');
+Route::get('/pricing',   [PageController::class, 'pricing'])->name('pricing');
+Route::get('/contact',   [PageController::class, 'contact'])->name('contact');
+Route::post('/contact',  [PageController::class, 'sendContact'])->middleware('throttle:5,1')->name('contact.send');
 
 /*
 |--------------------------------------------------------------------------
