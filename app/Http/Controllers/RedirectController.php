@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\RecordLinkClickJob;
 use App\Models\Link;
+use App\Services\Analytics\BotDetectionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -13,21 +14,15 @@ class RedirectController extends Controller
 {
     private const CACHE_TTL = 300; // 5 minutes
 
+    public function __construct(private readonly BotDetectionService $bots) {}
+
     // ─────────────────────────────────────────────────────────────────────────
     // Public redirect  GET /{shortCode}
     // ─────────────────────────────────────────────────────────────────────────
 
     public function redirect(Request $request, string $shortCode): \Symfony\Component\HttpFoundation\Response
     {
-        /** @var Link|null $link */
-        $link = Cache::remember(
-            "link:short:{$shortCode}",
-            self::CACHE_TTL,
-            fn () => Link::with('domain')
-                ->where('short_code', $shortCode)
-                ->whereNull('deleted_at')
-                ->first()
-        );
+        $link = $this->findLink($shortCode);
 
         // 404 — link not found or soft-deleted
         if (! $link) {
@@ -44,6 +39,16 @@ class RedirectController extends Controller
             abort(410, 'This link has expired.');
         }
 
+        // An app drawing a preview card gets the owner's title, description and image.
+        // Everyone else, search engines included, goes on to the redirect.
+        if ($link->hasCustomPreview() && $this->bots->isPreviewFetcher($request->userAgent() ?? '')) {
+            if (! $link->is_password_protected) {
+                $this->dispatchClickJob($request, $link);
+            }
+
+            return response()->view('redirect.preview', ['link' => $link])->header('X-Robots-Tag', 'noindex');
+        }
+
         // 403 — password-protected: show unlock form
         if ($link->is_password_protected) {
             return $this->renderPasswordForm($link);
@@ -57,6 +62,23 @@ class RedirectController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+    // Public page about a link  GET /{shortCode}/info
+    // ─────────────────────────────────────────────────────────────────────────
+
+    public function info(string $shortCode): \Illuminate\Contracts\View\View
+    {
+        $link = $this->findLink($shortCode);
+
+        abort_if(! $link || ! $link->has_public_page || $link->is_password_protected || $link->is_spam_detected, 404);
+        abort_unless($link->isAccessible(), 410);
+
+        return view('redirect.info', [
+            'link'           => $link,
+            'structuredData' => $this->structuredData($link),
+        ]);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
     // Password unlock  POST /{shortCode}/unlock
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -64,14 +86,7 @@ class RedirectController extends Controller
     {
         $request->validate(['password' => ['required', 'string']]);
 
-        /** @var Link|null $link */
-        $link = Cache::remember(
-            "link:short:{$shortCode}",
-            self::CACHE_TTL,
-            fn () => Link::where('short_code', $shortCode)
-                ->whereNull('deleted_at')
-                ->first()
-        );
+        $link = $this->findLink($shortCode);
 
         if (! $link || ! $link->is_active || $link->is_expired) {
             abort(404);
@@ -92,6 +107,38 @@ class RedirectController extends Controller
     // ─────────────────────────────────────────────────────────────────────────
     // Helpers
     // ─────────────────────────────────────────────────────────────────────────
+
+    private function findLink(string $shortCode): ?Link
+    {
+        return Cache::remember(
+            "link:short:{$shortCode}",
+            self::CACHE_TTL,
+            fn () => Link::with('domain')->where('short_code', $shortCode)->first()
+        );
+    }
+
+    /** schema.org description of the public page. It only repeats what the page shows. */
+    private function structuredData(Link $link): array
+    {
+        $questions = array_map(fn (array $row) => [
+            '@type'          => 'Question',
+            'name'           => $row['question'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $row['answer']],
+        ], $link->questions ?? []);
+
+        return array_filter([
+            '@context'           => 'https://schema.org',
+            '@type'              => $questions ? ['WebPage', 'FAQPage'] : 'WebPage',
+            'url'                => $link->public_page_url,
+            'name'               => $link->seo_title,
+            'description'        => $link->description,
+            'abstract'           => $link->page_summary,
+            'primaryImageOfPage' => $link->og_image_url ? ['@type' => 'ImageObject', 'url' => $link->og_image_url] : null,
+            'datePublished'      => $link->created_at?->toIso8601String(),
+            'dateModified'       => $link->updated_at?->toIso8601String(),
+            'mainEntity'         => $questions,
+        ]);
+    }
 
     private function buildRedirectResponse(Link $link): \Symfony\Component\HttpFoundation\Response
     {

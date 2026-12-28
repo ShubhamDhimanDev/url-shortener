@@ -46,6 +46,38 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Link Preview Fetchers
+    |--------------------------------------------------------------------------
+    | Apps that read a shared link to draw its preview card. They get the title,
+    | description and image that the link's owner chose, instead of the redirect.
+    |
+    | Do not add search engines: showing them something else than visitors get is
+    | cloaking, which can get the whole site removed from search results. Also
+    | leave out anything that an app's built-in browser sends for real visitors.
+    */
+
+    'previews' => [
+        'facebookexternalhit',      // Facebook, Instagram, Messenger, LINE and iMessage
+        'facebot',
+        'twitterbot',
+        'linkedinbot',
+        'slackbot',
+        'telegrambot',
+        'whatsapp/',
+        'discordbot',
+        'pinterestbot',
+        'redditbot',
+        'skypeuripreview',          // Skype and Microsoft Teams
+        'snap url preview',
+        'kakaotalk-scrap',
+        'bluesky cardyb',
+        'mastodon/',
+        'embedly',
+        'iframely',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Headless Browser Signatures
     |--------------------------------------------------------------------------
     | These UA fragments indicate automation / headless browsers.

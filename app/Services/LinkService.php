@@ -7,8 +7,10 @@ use App\Models\Link;
 use App\Models\Plan;
 use App\Models\User;
 use App\Models\Team;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class LinkService
 {
@@ -93,6 +95,21 @@ class LinkService
         }
 
         return (int) $query->count();
+    }
+
+    /** Saves an uploaded preview image and returns the value for the og_image column. */
+    public function storeImage(UploadedFile $file): string
+    {
+        return $file->store('link-images', 'public')
+            ?: throw new \RuntimeException('Could not save the preview image.');
+    }
+
+    /** Deletes the link's uploaded preview image. An image on another site is left alone. */
+    public function deleteImage(Link $link): void
+    {
+        if ($link->hasUploadedImage()) {
+            Storage::disk('public')->delete($link->og_image);
+        }
     }
 
     /**

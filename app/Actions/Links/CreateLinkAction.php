@@ -25,7 +25,12 @@ class CreateLinkAction
      *     domain_id?: int|null,
      *     title?: string|null,
      *     description?: string|null,
+     *     seo_title?: string|null,
      *     og_image?: string|null,
+     *     og_image_file?: \Illuminate\Http\UploadedFile|null,  wins over og_image
+     *     has_public_page?: bool,
+     *     page_summary?: string|null,
+     *     questions?: array<int, array{question: string, answer: string}>|null,
      *     password?: string|null,
      *     expires_at?: string|null,
      *     utm_source?: string|null,
@@ -68,7 +73,12 @@ class CreateLinkAction
             $isPasswordProtected = true;
         }
 
-        // ── 6. Persist ───────────────────────────────────────────────────────
+        // ── 6. Preview image ─────────────────────────────────────────────────
+        $ogImage = isset($data['og_image_file'])
+            ? $this->linkService->storeImage($data['og_image_file'])
+            : ($data['og_image'] ?? null);
+
+        // ── 7. Persist ───────────────────────────────────────────────────────
         /** @var Link $link */
         $link = Link::create([
             'user_id'                  => $user->id,
@@ -77,8 +87,12 @@ class CreateLinkAction
             'short_code'               => $shortCode,
             'destination_url'          => $data['destination_url'],
             'title'                    => $data['title']                    ?? null,
+            'seo_title'                => $data['seo_title']                ?? null,
             'description'              => $data['description']              ?? null,
-            'og_image'                 => $data['og_image']                 ?? null,
+            'og_image'                 => $ogImage,
+            'has_public_page'          => $data['has_public_page']          ?? false,
+            'page_summary'             => $data['page_summary']             ?? null,
+            'questions'                => $data['questions']                ?? null,
             'password'                 => $password,
             'is_password_protected'    => $isPasswordProtected,
             'is_active'                => true,
@@ -93,12 +107,12 @@ class CreateLinkAction
             'is_bot_protection_enabled'=> $data['is_bot_protection_enabled'] ?? false,
         ]);
 
-        // ── 7. Attach tags ───────────────────────────────────────────────────
+        // ── 8. Attach tags ───────────────────────────────────────────────────
         if (! empty($data['tag_ids'])) {
             $link->tags()->sync($data['tag_ids']);
         }
 
-        // ── 8. Fire event ────────────────────────────────────────────────────
+        // ── 9. Fire event ────────────────────────────────────────────────────
         LinkCreated::dispatch($link);
 
         return $link;

@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Links;
 
+use App\Http\Requests\Links\Concerns\HasPreviewFields;
 use App\Rules\NotReservedSlug;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreLinkRequest extends FormRequest
 {
+    use HasPreviewFields;
+
     public function authorize(): bool
     {
         return $this->user()?->can('links.create') ?? false;
@@ -15,13 +18,11 @@ class StoreLinkRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return $this->previewRules() + [
             'destination_url'           => ['required', 'url', 'max:2048'],
             'short_code'                => ['nullable', 'string', 'alpha_dash', 'min:3', 'max:64', Rule::unique('links', 'short_code'), new NotReservedSlug],
             'domain_id'                 => ['nullable', 'integer', 'exists:domains,id'],
             'title'                     => ['nullable', 'string', 'max:255'],
-            'description'               => ['nullable', 'string', 'max:1000'],
-            'og_image'                  => ['nullable', 'url', 'max:2048'],
             'password'                  => ['nullable', 'string', 'min:4', 'max:255'],
             'expires_at'                => ['nullable', 'date', 'after:now'],
             'utm_source'                => ['nullable', 'string', 'max:255'],
@@ -39,7 +40,7 @@ class StoreLinkRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return $this->previewMessages() + [
             'destination_url.required' => 'Please provide a destination URL.',
             'destination_url.url'      => 'The destination must be a valid URL.',
             'short_code.unique'        => 'This custom slug is already taken. Please choose another.',
