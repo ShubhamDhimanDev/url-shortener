@@ -19,5 +19,6 @@ Host vps
   BatchMode yes
   StrictHostKeyChecking yes
   ConnectTimeout 20
+  ConnectionAttempts 3
   ServerAliveInterval 30
 EOF

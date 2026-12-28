@@ -76,20 +76,29 @@ A later change to `.env` takes effect on the next deploy, or after `php artisan 
 Back up the database first, because the deploy runs migrations on it. Then run the workflow. On this first run, only the last step should fail, because the domain still serves the old folder. Now switch it:
 
 ```bash
-v-change-web-domain-docroot powerhouse url.insanedev.in url.insanedev.in current/public
+v-change-web-domain-docroot powerhouse url.insanedev.in url.insanedev.in current/public yes
 ```
+
+The final `yes` matters. Without it, HestiaCP limits PHP to `current/public`, and every page fails with an empty 500 error.
 
 Run the workflow again. All steps should pass. To return to the old folder, run the same command with the old path under `public_html` in place of `current/public`.
 
 ### 4. Start the scheduler and the queue
 
-Emails and click analytics are queued, so they need the second job. If jobs or workers for the old folder exist (`v-list-cron-jobs powerhouse`, or Supervisor), remove them first:
+Add this cron job for `powerhouse` in HestiaCP, to run every minute (`* * * * *`):
+
+```
+cd /home/powerhouse/web/url.insanedev.in/public_html/current && /usr/bin/php artisan schedule:run >/dev/null 2>&1
+```
+
+Emails and click analytics need a queue worker, which Supervisor runs. This also sends every email already waiting in the queue:
 
 ```bash
-app=/home/powerhouse/web/url.insanedev.in/public_html/current
-v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php artisan schedule:run >/dev/null 2>&1"
-v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php artisan queue:work --stop-when-empty --max-time=55 --queue=default,webhooks,notifications,analytics >/dev/null 2>&1"
+cp /home/powerhouse/web/url.insanedev.in/public_html/current/deploy/supervisor.conf /etc/supervisor/conf.d/url-shortener-queue.conf
+supervisorctl reread && supervisorctl update
 ```
+
+Each deploy restarts the worker by itself.
 
 ### 5. New databases only: roles, plans and the admin
 
