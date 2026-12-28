@@ -17,7 +17,7 @@ class LinkService
     public function __construct(private readonly SpamDetectionService $spam) {}
 
     /**
-     * Validate a destination URL: only public http(s) addresses that are not on the blocklist.
+     * Validate a destination URL: only public http(s) addresses on websites that are not blocked.
      *
      * @throws \InvalidArgumentException
      */
@@ -44,7 +44,7 @@ class LinkService
         }
 
         if ($this->spam->isBlocklistedDestination($url)) {
-            throw new \InvalidArgumentException('Links to this website are not allowed because it has been reported as harmful.');
+            throw new \InvalidArgumentException('Links to this website are not allowed because it may be harmful. If you think this is a mistake, contact us.');
         }
     }
 
