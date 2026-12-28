@@ -26,9 +26,15 @@ class SeoController extends Controller
 
     public function sitemap(): Response
     {
-        $urls = array_map(PublicPages::url(...), array_keys(PublicPages::PAGES));
+        // Not a Blade view: where PHP has short_open_tag on, "<?xml" in a view is read as PHP code.
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
-        return response()->view('seo.sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml; charset=utf-8');
+        foreach (array_keys(PublicPages::PAGES) as $route) {
+            $xml .= '    <url><loc>' . e(PublicPages::url($route)) . "</loc></url>\n";
+        }
+
+        return response($xml . "</urlset>\n")->header('Content-Type', 'application/xml; charset=utf-8');
     }
 
     public function llms(): Response
