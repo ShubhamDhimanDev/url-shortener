@@ -4,13 +4,17 @@ namespace App\Http\Controllers\App;
 
 use App\Actions\Teams\CreateTeamAction;
 use App\Actions\Teams\InviteMemberAction;
+use App\Actions\Teams\MoveToTeamAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\StoreTeamRequest;
 use App\Http\Requests\App\InviteTeamMemberRequest;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TeamController extends Controller
@@ -18,6 +22,7 @@ class TeamController extends Controller
     public function __construct(
         private readonly CreateTeamAction  $createTeam,
         private readonly InviteMemberAction $inviteMember,
+        private readonly MoveToTeamAction $moveToTeam,
     ) {}
 
     // ─── Index ────────────────────────────────────────────────────────────────
@@ -40,19 +45,39 @@ class TeamController extends Controller
 
     // ─── Create ───────────────────────────────────────────────────────────────
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('app.teams.create');
+        $user = $request->user();
+
+        return view('app.teams.create', [
+            'isUpgrade' => $this->isUpgrade($user),
+            'links'     => $user->links()->whereNull('team_id')->count(),
+            'domains'   => $user->domains()->whereNull('team_id')->count(),
+        ]);
     }
 
     public function store(StoreTeamRequest $request): RedirectResponse
     {
-        $team = $this->createTeam->execute($request->user(), $request->validated());
+        $user = $request->user();
+        $move = $request->boolean('move_links') && $this->isUpgrade($user);
 
-        session(['active_team_id' => $team->id]);
+        [$team, $moved] = DB::transaction(function () use ($request, $user, $move) {
+            $team = $this->createTeam->execute($user, $request->validated());
 
-        return redirect()->route('app.teams.show', $team->ulid)
-            ->with('success', 'Team created successfully!');
+            return [$team, $move ? $this->moveToTeam->execute($user, $team) : 0];
+        });
+
+        $user->switchWorkspace($team);
+
+        return redirect()->route('app.teams.show', $team->ulid)->with('success', $moved
+            ? "{$team->name} is ready, with your {$moved} " . Str::plural('link', $moved) . '.'
+            : "{$team->name} is ready.");
+    }
+
+    /** The first team turns a personal account into a team account; only then can its links move along. */
+    private function isUpgrade(User $user): bool
+    {
+        return $user->teams()->doesntExist();
     }
 
     // ─── Show ─────────────────────────────────────────────────────────────────
@@ -145,7 +170,8 @@ class TeamController extends Controller
         $teamId = $request->input('team_id');
 
         if (! $teamId) {
-            session()->forget('active_team_id');
+            $request->user()->switchWorkspace(null);
+
             return back()->with('success', 'Switched to personal workspace.');
         }
 
@@ -156,7 +182,7 @@ class TeamController extends Controller
             return back()->with('error', 'You are not a member of that team.');
         }
 
-        session(['active_team_id' => $teamId]);
+        $user->switchWorkspace($membership->team);
 
         return back()->with('success', 'Switched to ' . $membership->team->name . '.');
     }
@@ -174,8 +200,8 @@ class TeamController extends Controller
 
         TeamMember::where('team_id', $team->id)->where('user_id', $user->id)->first()?->delete();
 
-        if (session('active_team_id') === $team->id) {
-            session()->forget('active_team_id');
+        if (session('active_team_id') == $team->id) {
+            $user->switchWorkspace(null);
         }
 
         return redirect()->route('app.teams.index')->with('success', 'You have left the team.');

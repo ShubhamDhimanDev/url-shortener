@@ -53,7 +53,7 @@ test('someone without an account registers and joins', function () {
     $this->get($url)->assertOk()->assertSee('Acme')->assertSee('Create an account');
     $this->get('/register?email=new@example.com')->assertSee('value="new@example.com"', false);
     $this->post('/register', [
-        'name' => 'New', 'email' => 'new@example.com', 'password' => 'password1', 'password_confirmation' => 'password1', 'account_type' => 'individual',
+        'name' => 'New', 'email' => 'new@example.com', 'password' => 'password1', 'password_confirmation' => 'password1',
     ])->assertRedirect($url);
 
     $this->get($url)->assertSee('Join the team');

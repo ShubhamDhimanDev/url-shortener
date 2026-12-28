@@ -14,7 +14,9 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('app.profile.edit', ['user' => $request->user()]);
+        $user = $request->user();
+
+        return view('app.profile.edit', ['user' => $user, 'ownedTeams' => $user->teams()->orderBy('name')->get()]);
     }
 
     public function update(UpdateProfileRequest $request): RedirectResponse

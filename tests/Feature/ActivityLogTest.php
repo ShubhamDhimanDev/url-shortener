@@ -30,7 +30,6 @@ beforeEach(function () {
 test('sign-up, sign-in and deleting an account are logged with the person', function () {
     $this->post('/register', [
         'name' => 'Nia', 'email' => 'nia@example.com', 'password' => 'password1', 'password_confirmation' => 'password1',
-        'account_type' => 'individual', 'terms' => '1',
     ])->assertSessionHasNoErrors();
     $this->post('/logout');
     $this->post('/login', ['email' => 'nobody@example.com', 'password' => 'my-secret-typo']);

@@ -66,6 +66,12 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         return $this->hasMany(TeamMember::class);
     }
 
+    /** The workspace the user worked in last; null is the personal one. */
+    public function currentTeam(): BelongsTo
+    {
+        return $this->belongsTo(Team::class, 'current_team_id');
+    }
+
     public function links(): HasMany
     {
         return $this->hasMany(Link::class);
@@ -162,6 +168,17 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 
         if ($before !== $role) {
             app(ActivityRecorder::class)->record('account.updated', "Changed account {$this->email}", $this, ['role' => [$before, $role]]);
+        }
+    }
+
+    /** Work in a team, or in the personal workspace, now and after the next sign-in. */
+    public function switchWorkspace(?Team $team): void
+    {
+        session(['active_team_id' => $team?->id]);
+
+        // An impersonating super admin should not change where the customer lands.
+        if (! $this->isImpersonating()) {
+            $this->currentTeam()->associate($team)->save();
         }
     }
 
