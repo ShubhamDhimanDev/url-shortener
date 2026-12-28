@@ -42,6 +42,13 @@ Route::get('/terms-of-service', fn () => view('terms-of-service'))->name('terms'
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/help',     'pages.help')->name('help');
 Route::view('/about',    'pages.about')->name('about');
+Route::prefix('guides')->group(function () {
+    Route::view('/',                   'pages.guides.index')->name('guides');
+    Route::view('/custom-domain',      'pages.guides.custom-domain')->name('guides.custom-domain');
+    Route::view('/track-link-clicks',  'pages.guides.track-clicks')->name('guides.track-clicks');
+    Route::view('/qr-code-for-a-link', 'pages.guides.qr-code')->name('guides.qr-code');
+    Route::view('/link-previews',      'pages.guides.link-previews')->name('guides.link-previews');
+});
 Route::get('/pricing',   [PageController::class, 'pricing'])->name('pricing');
 Route::get('/contact',   [PageController::class, 'contact'])->name('contact');
 Route::post('/contact',  [PageController::class, 'sendContact'])->middleware('throttle:5,1')->name('contact.send');

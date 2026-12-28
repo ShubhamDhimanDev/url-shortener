@@ -4,6 +4,7 @@
         'Product' => [
             ['Features', 'features', '#features'],
             ['Pricing', 'pricing', '#pricing'],
+            ['Guides', 'guides', null],
             ['Help', 'help', '#faq'],
         ],
         'Company' => [

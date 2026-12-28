@@ -422,7 +422,7 @@
     .prose-glass li::marker { color: var(--color-accent); }
     .prose-glass strong { color: var(--color-ink); font-weight: 600; }
     .prose-glass a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
-    .prose-glass code { padding: 0.1rem 0.35rem; border-radius: 0.35rem; background: #dfdfec; font-size: 0.9em; }
+    .prose-glass code { padding: 0.1rem 0.35rem; border-radius: 0.35rem; background: #dfdfec; font-size: 0.9em; overflow-wrap: anywhere; }
 
     /* ── Home page hero ─────────────────────────────────────────────── */
     .hero-frame {

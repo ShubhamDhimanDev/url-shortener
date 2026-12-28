@@ -20,6 +20,9 @@
 - Total and unique clicks, countries, referrers, devices, browsers and operating systems, with known bots left out
 - Links on your own domain, with an SSL certificate from Let's Encrypt
 - QR codes in your own colours
+- Your own title, description and image in the preview that WhatsApp, Facebook, X and LinkedIn show
+- An optional public page about a link, for search engines and AI assistants
+- Links to websites known for phishing, malware or scams are blocked
 - Link passwords, expiry dates, UTM tags, Meta Pixel and Google tag
 - Team workspaces with admin and member roles
 
