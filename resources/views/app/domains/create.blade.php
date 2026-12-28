@@ -1,81 +1,50 @@
 @extends('layouts.app')
-@section('title', 'Add Custom Domain')
-@section('page-title', 'Add Custom Domain')
+@section('title', 'Add a domain')
+@section('page-title', 'Add a domain')
 
 @section('content')
-<div class="max-w-2xl space-y-6">
+<div class="grid max-w-5xl items-start gap-5 lg:grid-cols-[1fr_20rem]">
+    <x-app.card title="Your domain" icon="language">
+        <form method="POST" action="{{ route('app.domains.store') }}" class="space-y-5">
+            @csrf
+            <x-app.field label="Domain name" name="domain" hint="A subdomain (links.yourdomain.com) or a root domain (yourdomain.com)." required>
+                <input type="text" name="domain" id="domain" value="{{ old('domain') }}" placeholder="links.yourdomain.com" required autocapitalize="none" spellcheck="false" class="field">
+            </x-app.field>
 
-    {{-- Instructions --}}
-    <div class="glass-card rounded-xl p-6 flex gap-4">
-        <div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-primary">info</span>
-        </div>
-        <div>
-            <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">How it works</h3>
-            <ol class="text-sm text-slate-500 dark:text-slate-400 space-y-1 list-decimal list-inside">
-                <li>Add your domain or subdomain below.</li>
-                <li>Add a DNS TXT record with the verification token we provide.</li>
-                <li>Click "Verify" to confirm ownership.</li>
-                <li>Point a CNAME record to <code class="font-mono text-primary">{{ config('app.url') }}</code>.</li>
-            </ol>
-        </div>
-    </div>
+            @php $canSubdomain = \App\Services\FeatureService::for($team ?? auth()->user())->can('custom_subdomain'); @endphp
+            <fieldset>
+                <legend class="field-label">Type</legend>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach(['custom_domain' => ['Custom domain', true], 'custom_subdomain' => ['Platform subdomain', $canSubdomain]] as $value => [$label, $allowed])
+                        <label @class(['flex items-center gap-3 rounded-2xl border border-white bg-white/50 px-4 py-3 text-sm font-medium has-checked:bg-white has-checked:ring-2 has-checked:ring-accent', 'cursor-pointer text-body' => $allowed, 'text-muted' => ! $allowed])>
+                            <input type="radio" name="type" value="{{ $value }}" @checked(old('type', 'custom_domain') === $value) @disabled(! $allowed) class="accent-accent">
+                            <span>{{ $label }}@unless($allowed)<span class="block text-xs font-normal">Not in your plan</span>@endunless</span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
 
-    {{-- Form --}}
-    <form method="POST" action="{{ route('app.domains.store') }}" class="glass-card rounded-xl p-6 space-y-5">
-        @csrf
-
-        <div>
-            <label for="domain" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                Domain Name <span class="text-red-500">*</span>
-            </label>
-            <input type="text" name="domain" id="domain"
-                   value="{{ old('domain') }}"
-                   placeholder="links.yourdomain.com"
-                   class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/50 border @error('domain') border-red-400 @else border-slate-200 dark:border-border-dark @enderror rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-mono transition" />
-            @error('domain')
-                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-            @enderror
-            <p class="text-[10px] text-slate-400 mt-1">Enter a subdomain (links.yourdomain.com) or a root domain (yourdomain.com).</p>
-        </div>
-
-        <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Domain Type</label>
-            <div class="flex gap-4">
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="type" value="custom_domain"
-                           {{ old('type', 'custom_domain') === 'custom_domain' ? 'checked' : '' }}
-                           class="text-primary focus:ring-primary" />
-                    <span class="text-sm text-slate-600 dark:text-slate-300">Custom Domain</span>
-                </label>
-                @php
-                    $canSubdomain = \App\Services\FeatureService::for(auth()->user())->can('custom_subdomain');
-                @endphp
-                <label class="flex items-center gap-2 cursor-pointer {{ $canSubdomain ? '' : 'opacity-40' }}">
-                    <input type="radio" name="type" value="custom_subdomain"
-                           {{ old('type') === 'custom_subdomain' ? 'checked' : '' }}
-                           {{ $canSubdomain ? '' : 'disabled' }}
-                           class="text-primary focus:ring-primary" />
-                    <span class="text-sm text-slate-600 dark:text-slate-300">
-                        Platform Subdomain
-                        @if(! $canSubdomain)
-                            <span class="text-[10px] text-slate-400">(upgrade required)</span>
-                        @endif
-                    </span>
-                </label>
+            <div class="flex justify-end gap-3">
+                <x-app.button variant="secondary" :href="route('app.domains.index')">Cancel</x-app.button>
+                <x-app.button type="submit" arrow>Add domain</x-app.button>
             </div>
-        </div>
+        </form>
+    </x-app.card>
 
-        <div class="flex items-center justify-between pt-2">
-            <a href="{{ route('app.domains.index') }}"
-               class="text-sm text-slate-500 hover:text-slate-700 transition">Cancel</a>
-            <button type="submit"
-                    class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg transition-colors">
-                <span class="material-symbols-outlined !text-base">add</span>
-                Add Domain
-            </button>
-        </div>
-    </form>
-
+    <x-app.card title="How it works">
+        <ol class="space-y-4 text-sm text-body">
+            @foreach([
+                'Add your domain here.',
+                'At your DNS provider, add the TXT record we show you.',
+                'Come back and press Verify.',
+                'Point a CNAME record at ' . request()->getHost() . '.',
+            ] as $step)
+                <li class="flex gap-3">
+                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-accent shadow-sm">{{ $loop->iteration }}</span>
+                    <span class="pt-1">{{ $step }}</span>
+                </li>
+            @endforeach
+        </ol>
+    </x-app.card>
 </div>
 @endsection

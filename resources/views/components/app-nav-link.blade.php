@@ -1,11 +1,12 @@
 @props(['href', 'icon', 'active' => false])
 
-<a href="{{ $href }}"
+<a href="{{ $href }}" @if($active) aria-current="page" @endif
    @class([
-       'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150',
-       'sidebar-item-active text-primary'  =>  $active,
-       'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-200' => ! $active,
+       'flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition',
+       'bg-white font-semibold text-ink shadow-[0_4px_16px_rgba(99,102,180,0.14)]' => $active,
+       'font-medium text-muted hover:bg-white/60 hover:text-ink' => ! $active,
    ])>
-    <span class="material-symbols-outlined !text-[18px] shrink-0">{{ $icon }}</span>
+    <span @class(['material-symbols-outlined !text-[20px] shrink-0', 'text-accent' => $active]) aria-hidden="true">{{ $icon }}</span>
     <span>{{ $slot }}</span>
+    @if($active)<span class="ml-auto size-1.5 rounded-full bg-accent-soft" aria-hidden="true"></span>@endif
 </a>

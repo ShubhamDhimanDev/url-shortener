@@ -13,20 +13,12 @@
 @if($hasFeature)
     {{ $slot }}
 @else
-    <div class="relative rounded-xl border border-dashed border-slate-300 dark:border-border-dark bg-slate-50 dark:bg-card-dark/50 p-6 flex flex-col items-center justify-center text-center gap-3">
-        <div class="size-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <span class="material-symbols-outlined text-primary">lock</span>
+    <section class="glass flex flex-wrap items-center gap-4 p-5 sm:p-6">
+        <x-app.icon-tile icon="lock" />
+        <div class="min-w-0 flex-1 basis-60">
+            <p class="text-sm font-semibold text-ink">{{ $label ?? ucfirst(str_replace('_', ' ', $feature)) }} is not included in your plan</p>
+            <p class="mt-0.5 text-sm text-muted">Upgrade to use it.</p>
         </div>
-        <div>
-            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {{ $label ?? ucwords(str_replace('_', ' ', $feature)) }} is not available on your plan
-            </p>
-            <p class="text-xs text-slate-400 mt-1">Upgrade your plan to unlock this feature.</p>
-        </div>
-        <a href="{{ route('app.billing.plans') }}"
-           class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-lg transition-colors">
-            <span class="material-symbols-outlined !text-sm">rocket_launch</span>
-            Upgrade Plan
-        </a>
-    </div>
+        <x-app.button variant="secondary" size="sm" :href="route('app.billing.plans')" arrow>See plans</x-app.button>
+    </section>
 @endif
