@@ -12,6 +12,7 @@ use App\Models\Domain;
 use App\Models\Link;
 use App\Models\LinkTag;
 use App\Services\Analytics\AnalyticsService;
+use App\Services\SpamDetectionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -24,6 +25,7 @@ class LinkController extends Controller
         private readonly UpdateLinkAction   $updateLink,
         private readonly DeleteLinkAction   $deleteLink,
         private readonly AnalyticsService   $analytics,
+        private readonly SpamDetectionService $spam,
     ) {}
 
     // ─── Index ────────────────────────────────────────────────────────────────
@@ -125,7 +127,7 @@ class LinkController extends Controller
             $link = $this->createLink->execute($user, $team, $request->validated());
         } catch (\InvalidArgumentException $e) {
             // The plan's limit is used up, or the link points somewhere that is not allowed.
-            return back()->withInput($request->except('password'))->with('error', $e->getMessage());
+            return back()->withInput($request->except('password'))->with($this->refusal($e, $request->validated('destination_url')));
         }
 
         return redirect()->route('app.links.show', $link->ulid)
@@ -184,7 +186,7 @@ class LinkController extends Controller
         try {
             $this->updateLink->execute($link, $request->validated());
         } catch (\InvalidArgumentException $e) {
-            return back()->withInput($request->except('password'))->with('error', $e->getMessage());
+            return back()->withInput($request->except('password'))->with($this->refusal($e, $request->validated('destination_url')));
         }
 
         return redirect()->route('app.links.show', $link->ulid)
@@ -229,6 +231,18 @@ class LinkController extends Controller
                 ->orWhereIn('team_id', $user->teamMemberships()->pluck('team_id'))
             )
             ->firstOrFail();
+    }
+
+    /**
+     * What to show when a link is refused. A blocked website also gets a link to ask for a review.
+     *
+     * @return array<string, string>
+     */
+    private function refusal(\InvalidArgumentException $e, ?string $url): array
+    {
+        $isBlocked = $url !== null && $this->spam->isBlocklistedDestination($url);
+
+        return ['error' => $e->getMessage()] + ($isBlocked ? ['blocked_url' => $url] : []);
     }
 
     private function resolveActiveTeam($user)

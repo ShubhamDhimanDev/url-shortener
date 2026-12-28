@@ -49,6 +49,7 @@
                 <p class="eyebrow px-4 pb-1 pt-5">Account</p>
                 <x-app-nav-link :href="route('app.billing.index')" icon="credit_card" :active="request()->routeIs('app.billing.*')">Billing</x-app-nav-link>
                 <x-app-nav-link :href="route('app.profile.edit')" icon="person" :active="request()->routeIs('app.profile.*')">Profile</x-app-nav-link>
+                <x-app-nav-link :href="route('app.support.index')" icon="support_agent" :active="request()->routeIs('app.support.*')">Support</x-app-nav-link>
                 @role('super_admin')
                     <x-app-nav-link :href="route('super-admin.dashboard')" icon="shield">Super admin</x-app-nav-link>
                 @endrole
@@ -80,7 +81,12 @@
                 @if(session($key))
                     <div @class(['alert mb-5', 'alert-success' => $key === 'success', 'alert-danger' => $key === 'error']) role="{{ $key === 'error' ? 'alert' : 'status' }}">
                         <x-ui.icon :name="$icon" class="!text-[20px]" />
-                        {{ session($key) }}
+                        <p>
+                            {{ session($key) }}
+                            @if($key === 'error' && session('blocked_url'))
+                                <a class="font-semibold underline" href="{{ route('app.support.create', ['url' => session('blocked_url')]) }}">Ask us to check it</a>
+                            @endif
+                        </p>
                     </div>
                 @endif
             @endforeach

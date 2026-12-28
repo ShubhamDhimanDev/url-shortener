@@ -65,6 +65,7 @@
     <section class="prose-glass mt-10" id="contact-data">
         <h2>If you write to us</h2>
         <p>The contact form sends us your name, email address, topic and message, and the link you report if there is one. We use them to answer you and to act on reports.</p>
+        <p>If you send a support ticket from your account, we store the ticket and its messages with your account.</p>
     </section>
 
     <section class="prose-glass mt-10" id="use">

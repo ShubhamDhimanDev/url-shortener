@@ -12,6 +12,7 @@ use App\Http\Controllers\App\DomainController;
 use App\Http\Controllers\App\LinkController;
 use App\Http\Controllers\App\ProfileController;
 use App\Http\Controllers\App\QrCodeController;
+use App\Http\Controllers\App\SupportController;
 use App\Http\Controllers\App\TeamController as AppTeamController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvitationController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\SuperAdmin\PlanController;
 use App\Http\Controllers\SuperAdmin\SettingsController as SuperAdminSettingsController;
 use App\Http\Controllers\SuperAdmin\SubscriptionController as SuperAdminSubscriptionController;
 use App\Http\Controllers\SuperAdmin\TeamController as SuperAdminTeamController;
+use App\Http\Controllers\SuperAdmin\TicketController as SuperAdminTicketController;
 use App\Http\Controllers\SuperAdmin\UserController as SuperAdminUserController;
 use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -211,6 +213,15 @@ Route::prefix('app')
             Route::get('/invoices/{ulid}/download', [BillingController::class, 'downloadInvoice'])->name('invoices.download');
         });
 
+        // Support tickets
+        Route::prefix('support')->name('support.')->group(function () {
+            Route::get('/',              [SupportController::class, 'index'])->name('index');
+            Route::get('/create',        [SupportController::class, 'create'])->name('create');
+            Route::post('/',             [SupportController::class, 'store'])->middleware('throttle:10,60,tickets')->name('store');
+            Route::get('/{ulid}',        [SupportController::class, 'show'])->name('show');
+            Route::post('/{ulid}/reply', [SupportController::class, 'reply'])->middleware('throttle:20,60,ticket-replies')->name('reply');
+        });
+
         // Profile
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/',               [ProfileController::class, 'edit'])->name('edit');
@@ -266,6 +277,14 @@ Route::prefix('super-admin')
             Route::get('/',                     [SuperAdminLinkController::class, 'index'])->name('index');
             Route::put('/websites',             [SuperAdminLinkController::class, 'updateWebsites'])->name('websites');
             Route::patch('/{link}/toggle-blocked', [SuperAdminLinkController::class, 'toggleBlocked'])->name('toggle-blocked');
+        });
+
+        // Support tickets
+        Route::prefix('tickets')->name('tickets.')->group(function () {
+            Route::get('/',                [SuperAdminTicketController::class, 'index'])->name('index');
+            Route::get('/{ticket}',        [SuperAdminTicketController::class, 'show'])->name('show');
+            Route::post('/{ticket}/reply', [SuperAdminTicketController::class, 'reply'])->name('reply');
+            Route::post('/{ticket}/allow', [SuperAdminTicketController::class, 'allow'])->name('allow');
         });
 
         // Plans

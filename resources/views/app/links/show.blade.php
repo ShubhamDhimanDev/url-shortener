@@ -40,7 +40,8 @@
 
     @if($link->isBlocked())
         <x-app.card title="This link is blocked" icon="block">
-            <p class="text-sm">It was marked as harmful, so visitors see a warning page instead of your destination. If you think this is a mistake, <a class="link" href="{{ route('contact') }}">contact us</a>.</p>
+            <p class="text-sm">It was marked as harmful, so visitors see a warning page instead of your destination. If you think this is a mistake, ask us to check it.</p>
+            <x-app.button class="mt-4" icon="support_agent" :href="route('app.support.create', ['url' => $link->short_url])">Ask for a review</x-app.button>
         </x-app.card>
     @endif
 
