@@ -22,7 +22,7 @@
         this.broken = false;
     },
 }">
-    <x-app.card title="Preview when shared" icon="share">
+    <x-app.card title="Preview when shared" icon="send">
         <p class="-mt-2 mb-5 text-sm">The title, description and image that apps such as WhatsApp, Facebook, X and LinkedIn show for this link. Leave all three empty to show the preview of the page it opens.</p>
 
         <div class="grid gap-6 lg:grid-cols-[1fr_17rem]">
@@ -67,7 +67,7 @@
         </div>
     </x-app.card>
 
-    <x-app.card title="Page for search and AI assistants" icon="travel_explore"
+    <x-app.card title="Page for search and AI assistants" icon="search"
         x-data="{
             open: {{ Js::from((bool) old('has_public_page', $link?->has_public_page)) }},
             rows: {{ Js::from(array_values($questions)) }},
