@@ -366,34 +366,6 @@
 
 
     {{-- ════════════════════════════════════════════════════════════
-         STATS SECTION
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="py-20 relative section-glow-left">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                @php
-                    $bigStats = [
-                        ['num'=>'50M+',   'label'=>'Links shortened',        'icon'=>'link',          'desc'=>'across all users'],
-                        ['num'=>'2.4B+',  'label'=>'Clicks tracked',         'icon'=>'ads_click',     'desc'=>'and counting'],
-                        ['num'=>'180+',   'label'=>'Countries reached',       'icon'=>'public',        'desc'=>'globally'],
-                        ['num'=>'99.9%',  'label'=>'Uptime SLA',             'icon'=>'verified',      'desc'=>'guaranteed'],
-                    ];
-                @endphp
-                @foreach($bigStats as $s)
-                <div class="glass glass-hover rounded-2xl p-6 text-center transition-all duration-300 relative overflow-hidden group">
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <span class="material-symbols-outlined !text-2xl grad-text-subtle mb-3 block">{{ $s['icon'] }}</span>
-                    <p class="text-3xl sm:text-4xl font-black grad-text-subtle mb-1">{{ $s['num'] }}</p>
-                    <p class="text-sm font-semibold text-slate-200 mb-0.5">{{ $s['label'] }}</p>
-                    <p class="text-xs text-slate-500">{{ $s['desc'] }}</p>
-                </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-
-    {{-- ════════════════════════════════════════════════════════════
          FEATURES GRID
     ════════════════════════════════════════════════════════════ --}}
     <section id="features" class="py-24 relative grid-bg">
@@ -804,50 +776,6 @@
 
 
     {{-- ════════════════════════════════════════════════════════════
-         TESTIMONIALS
-    ════════════════════════════════════════════════════════════ --}}
-    <section class="py-24 relative grid-bg overflow-hidden">
-        <div class="absolute inset-0 section-glow-left pointer-events-none"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="text-center mb-14">
-                <span class="text-xs font-semibold uppercase tracking-widest text-primary mb-3 block">Testimonials</span>
-                <h2 class="text-3xl sm:text-4xl font-black">Loved by <span class="grad-text">thousands of teams.</span></h2>
-            </div>
-
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                @php
-                    $testimonials = [
-                        ['name'=>'Priya Sharma',   'role'=>'Marketing Lead @ Bharat Startup','avatar'=>'P','color'=>'bg-primary',    'text'=>'The analytics are incredibly detailed. We switched all our campaign links to this platform and haven\'t looked back. The geo data and UTM tracking are game changers.'],
-                        ['name'=>'Alex Chen',      'role'=>'Founder @ LaunchPad',            'avatar'=>'A','color'=>'bg-accent-pink', 'text'=>'Custom domains with automatic SSL was the deal-breaker for us. Setup took 5 minutes. Our click-through rates improved noticeably once we used branded links.'],
-                        ['name'=>'Rohit Menon',    'role'=>'Growth Hacker @ ScaleUp',        'avatar'=>'R','color'=>'bg-blue-500',    'text'=>'Bot detection saved us from polluted analytics. The real traffic numbers we get now are so much more reliable for decision-making. Worth every penny.'],
-                        ['name'=>'Sarah Williams', 'role'=>'Content Creator',                 'avatar'=>'S','color'=>'bg-emerald-500', 'text'=>'QR code generation is seamless. I print QR codes on physical flyers and can track exactly how many people scan them. Amazing for offline-to-online campaigns.'],
-                        ['name'=>'Vikram Nair',    'role'=>'Tech Lead @ DevHouse',            'avatar'=>'V','color'=>'bg-yellow-500',  'text'=>'The team workspace feature is perfect. Multiple team members, role-based access, shared quota — everything we needed without the enterprise price tag.'],
-                        ['name'=>'Diya Patel',     'role'=>'E-commerce Manager',              'avatar'=>'D','color'=>'bg-red-500',     'text'=>'Password-protected links for internal previews, expiry dates for limited offers — features I didn\'t know I needed until I had them. Super polished product.'],
-                    ];
-                @endphp
-                @foreach($testimonials as $t)
-                <div class="glass glass-hover rounded-2xl p-6 transition-all duration-300">
-                    <div class="flex items-center gap-1.5 mb-4">
-                        @for($s=0; $s<5; $s++)
-                        <span class="material-symbols-outlined !text-sm text-yellow-400 !fill-current" style="-webkit-text-fill-color:#facc15">star</span>
-                        @endfor
-                    </div>
-                    <p class="text-sm text-slate-300 leading-relaxed mb-5">"{{ $t['text'] }}"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="size-9 rounded-full {{ $t['color'] }} flex items-center justify-center text-sm font-bold text-white">{{ $t['avatar'] }}</div>
-                        <div>
-                            <p class="text-sm font-semibold text-white">{{ $t['name'] }}</p>
-                            <p class="text-[11px] text-slate-500">{{ $t['role'] }}</p>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-
-    {{-- ════════════════════════════════════════════════════════════
          FAQ
     ════════════════════════════════════════════════════════════ --}}
     <section id="faq" class="py-24" x-data="{ open: null }">
@@ -903,7 +831,7 @@
                     Ready to shorten
                     <span class="grad-text block">and scale?</span>
                 </h2>
-                <p class="relative text-slate-400 max-w-lg mx-auto mb-8 text-base">Join thousands of marketers, creators, and teams already using {{ config('app.name') }} to drive smarter traffic.</p>
+                <p class="relative text-slate-400 max-w-lg mx-auto mb-8 text-base">Create a free {{ config('app.name') }} account to shorten links, track clicks and make QR codes.</p>
 
                 <div class="relative flex flex-col sm:flex-row items-center justify-center gap-3">
                     <a href="{{ route('register') }}" class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 text-white font-semibold px-8 py-4 rounded-xl text-sm">
