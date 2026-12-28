@@ -17,6 +17,7 @@ class StoreTeamRequest extends FormRequest
             'name'        => ['required', 'string', 'min:2', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
             'avatar'      => ['nullable', 'url', 'max:2048'],
+            'move_links'  => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -6,7 +6,9 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-muted">Share links with the people you work with.</p>
-        <x-app.button variant="secondary" icon="add" :href="route('app.teams.create')">New team</x-app.button>
+        @if($ownedTeams->isNotEmpty() || $memberTeams->isNotEmpty())
+            <x-app.button variant="secondary" icon="add" :href="route('app.teams.create')">{{ $ownedTeams->isEmpty() ? 'Upgrade to a team' : 'New team' }}</x-app.button>
+        @endif
     </div>
 
     @if($ownedTeams->isNotEmpty())
@@ -41,9 +43,9 @@
 
     @if($ownedTeams->isEmpty() && $memberTeams->isEmpty())
         <x-app.card>
-            <x-app.empty-state icon="groups" title="No teams yet">
-                Create a team to manage links together.
-                <x-slot:action><x-app.button :href="route('app.teams.create')" arrow>Create a team</x-app.button></x-slot:action>
+            <x-app.empty-state icon="groups" title="You have an individual account">
+                Upgrade to a team to invite people and manage links together. You can bring your links along.
+                <x-slot:action><x-app.button :href="route('app.teams.create')" arrow>Upgrade to a team</x-app.button></x-slot:action>
             </x-app.empty-state>
         </x-app.card>
     @endif

@@ -39,7 +39,7 @@
                 @foreach($invitations as $invitation)
                     <div class="flex items-center gap-3 py-3.5">
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-medium text-ink">{{ $invitation->email }}</p>
+                            <p class="wrap-anywhere text-sm font-medium text-ink">{{ $invitation->email }}</p>
                             <p class="text-xs text-muted">
                                 @if($invitation->expires_at->isPast())
                                     Expired. Invite them again to send a new link.

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Subscriptions\StartFreePlanAction;
-use App\Actions\Teams\CreateTeamAction;
 use App\Events\Auth\UserRegistered;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
@@ -19,7 +18,7 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    public function register(RegisterRequest $request, CreateTeamAction $createTeam, StartFreePlanAction $startFreePlan): RedirectResponse
+    public function register(RegisterRequest $request, StartFreePlanAction $startFreePlan): RedirectResponse
     {
         $user = User::create([
             'name'      => $request->name,
@@ -30,12 +29,8 @@ class RegisterController extends Controller
 
         $startFreePlan->execute($user);
 
-        if ($request->account_type === 'team') {
-            // CreateTeamAction creates the Team, TeamMember(owner), and assigns team_owner role
-            $createTeam->execute($user, ['name' => $request->team_name]);
-        } else {
-            $user->assignRole('individual');
-        }
+        // Everyone starts on their own. The Teams page has the upgrade to a team.
+        $user->assignRole('individual');
 
         // Fire event → queued WelcomeNotification and admin alert
         UserRegistered::dispatch($user);

@@ -40,6 +40,24 @@
         </form>
     </x-app.card>
 
+    <x-app.card title="Account type">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            @if($ownedTeams->isEmpty())
+                <div class="max-w-md text-sm">
+                    <p class="font-medium text-ink">Individual</p>
+                    <p class="mt-1 text-muted">Upgrade to a team to work on links together with other people. You keep this account.</p>
+                </div>
+                <x-app.button :href="route('app.teams.create')" arrow>Upgrade to a team</x-app.button>
+            @else
+                <div class="max-w-md text-sm">
+                    <p class="font-medium text-ink">Team</p>
+                    <p class="mt-1 wrap-anywhere text-muted">You own {{ $ownedTeams->pluck('name')->join(', ', ' and ') }}.</p>
+                </div>
+                <x-app.button variant="secondary" :href="route('app.teams.index')">Manage teams</x-app.button>
+            @endif
+        </div>
+    </x-app.card>
+
     <x-app.card title="Password">
         <form method="POST" action="{{ route('app.profile.password') }}" class="space-y-4">
             @csrf @method('PUT')
