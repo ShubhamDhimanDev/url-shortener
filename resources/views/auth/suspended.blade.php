@@ -1,26 +1,17 @@
 @extends('layouts.auth')
 
-@section('title', 'Account Suspended')
+@section('title', 'Account suspended')
 
 @section('content')
-    {{-- Icon --}}
-    <div class="flex justify-center mb-6">
-        <div class="size-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-            <span class="material-symbols-outlined text-red-400 !text-3xl">block</span>
-        </div>
-    </div>
-
-    <h1 class="text-2xl font-semibold mb-2 text-center">Account suspended</h1>
-    <p class="text-slate-500 text-sm text-center mb-7">
-        Your account has been suspended. Please contact support if you believe this is a mistake.
+    <h1 class="h-section">Your account is suspended</h1>
+    <p class="mt-2 mb-7">
+        You have been signed out and cannot sign in for now. If you think this is a mistake,
+        @if (Route::has('contact'))
+            <a href="{{ route('contact') }}" class="link">contact support</a>.
+        @else
+            contact support.
+        @endif
     </p>
 
-    {{-- Logout --}}
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit"
-                class="w-full rounded-lg border border-border-dark px-4 py-2.5 text-sm font-medium text-slate-400 hover:border-slate-600 hover:text-slate-300 transition-colors">
-            Sign out
-        </button>
-    </form>
+    <a href="{{ route('home') }}" class="btn btn-light w-full">Back to the home page</a>
 @endsection
