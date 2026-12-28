@@ -14,7 +14,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
     {{-- Plan details --}}
-    <div class="lg:col-span-2 glass-card rounded-xl p-6 space-y-4">
+    <div class="lg:col-span-2 glass-card rounded-xl p-5 sm:p-6 space-y-4">
         <h3 class="text-sm font-semibold border-b border-border-dark pb-3">Plan Details</h3>
 
         <div>
@@ -56,7 +56,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-6 pt-1">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="hidden" name="is_active" value="0">
                 <input type="checkbox" name="is_active" value="1"
@@ -75,7 +75,7 @@
     </div>
 
     {{-- Plan features --}}
-    <div class="lg:col-span-3 glass-card rounded-xl p-6">
+    <div class="lg:col-span-3 glass-card rounded-xl p-5 sm:p-6">
         <h3 class="text-sm font-semibold border-b border-border-dark pb-3 mb-4">Plan Features</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             @foreach ($featureKeys as $key)

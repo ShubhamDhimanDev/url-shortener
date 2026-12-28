@@ -44,7 +44,7 @@
                 @endphp
                 @foreach ($signupChart as $date => $count)
                     @php $pct = $maxSignups > 0 ? ($count / $maxSignups * 100) : 0; @endphp
-                    <div class="flex-1 flex flex-col items-center gap-0.5 group relative">
+                    <div class="flex-1 h-full flex flex-col justify-end items-center gap-0.5 group relative">
                         <div class="w-full bg-primary/60 hover:bg-primary rounded-t transition-all"
                              style="height: {{ max($pct, 2) }}%"
                              title="{{ $date }}: {{ $count }} signups">
@@ -112,7 +112,8 @@
             <a href="{{ route('super-admin.users.index') }}"
                class="text-xs text-primary hover:underline">View all →</a>
         </div>
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+        <table class="sa-table w-full text-sm">
             <thead>
                 <tr class="border-b border-slate-200 dark:border-border-dark text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left py-2 pr-4">Name</th>
@@ -128,17 +129,18 @@
                             <a href="{{ route('super-admin.users.show', $user) }}"
                                class="font-medium hover:text-primary transition-colors">{{ $user->name }}</a>
                         </td>
-                        <td class="py-3 pr-4 text-slate-500">{{ $user->email }}</td>
-                        <td class="py-3 pr-4">
+                        <td data-label="Email" class="py-3 pr-4 text-slate-500">{{ $user->email }}</td>
+                        <td data-label="Role" class="py-3 pr-4">
                             <span class="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
                                 {{ $user->roles->first()?->name ?? 'No role' }}
                             </span>
                         </td>
-                        <td class="py-3 text-slate-500">{{ $user->created_at->diffForHumans() }}</td>
+                        <td data-label="Joined" class="py-3 text-slate-500">{{ $user->created_at->diffForHumans() }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
+        </div>
     </div>
 
 </div>

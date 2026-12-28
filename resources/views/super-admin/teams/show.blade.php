@@ -19,30 +19,30 @@
         <div class="glass-card rounded-xl p-5">
             <h3 class="font-semibold text-lg mb-4">{{ $team->name }}</h3>
             <dl class="space-y-2 text-sm divide-y divide-border-dark">
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Slug</dt>
                     <dd class="font-mono text-xs">{{ $team->slug }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Owner</dt>
                     <dd>
                         <a href="{{ route('super-admin.users.show', $team->owner) }}"
                            class="text-primary hover:underline">{{ $team->owner?->name ?? '—' }}</a>
                     </dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Status</dt>
                     <dd>{{ $team->is_active ? '✅ Active' : '⛔ Inactive' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Total Links</dt>
                     <dd>{{ number_format($linkCount) }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Total Clicks</dt>
                     <dd>{{ number_format($clicksTotal) }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Created</dt>
                     <dd>{{ $team->created_at->format('d M Y') }}</dd>
                 </div>
@@ -55,11 +55,11 @@
             @if ($team->subscription)
                 @php $sub = $team->subscription; @endphp
                 <dl class="space-y-2 text-sm divide-y divide-border-dark">
-                    <div class="flex justify-between py-2">
+                    <div class="flex justify-between gap-4 py-2">
                         <dt class="text-slate-400">Plan</dt>
                         <dd><x-plan-badge :plan="$sub->plan" :status="$sub->status" /></dd>
                     </div>
-                    <div class="flex justify-between py-2">
+                    <div class="flex justify-between gap-4 py-2">
                         <dt class="text-slate-400">Period ends</dt>
                         <dd>{{ $sub->current_period_end?->format('d M Y') ?? '—' }}</dd>
                     </div>
@@ -77,7 +77,8 @@
         {{-- Members --}}
         <div class="glass-card rounded-xl p-5">
             <h4 class="text-sm font-semibold mb-3">Members ({{ $team->members->count() }})</h4>
-            <table class="w-full text-sm">
+            <div class="overflow-x-auto">
+            <table class="sa-table w-full text-sm">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">Name</th>
@@ -93,25 +94,27 @@
                                 <a href="{{ route('super-admin.users.show', $member->user) }}"
                                    class="hover:text-primary">{{ $member->user?->name }}</a>
                             </td>
-                            <td class="py-2 pr-4 text-slate-400">{{ $member->user?->email }}</td>
-                            <td class="py-2 pr-4">
+                            <td data-label="Email" class="py-2 pr-4 text-slate-400">{{ $member->user?->email }}</td>
+                            <td data-label="Role" class="py-2 pr-4">
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary capitalize">
                                     {{ $member->role }}
                                 </span>
                             </td>
-                            <td class="py-2 text-slate-400">{{ $member->joined_at?->format('d M Y') ?? '—' }}</td>
+                            <td data-label="Joined" class="py-2 text-slate-400">{{ $member->joined_at?->format('d M Y') ?? '—' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="py-4 text-center text-slate-400">No members.</td></tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         {{-- Recent Links --}}
         <div class="glass-card rounded-xl p-5">
             <h4 class="text-sm font-semibold mb-3">Recent Links</h4>
-            <table class="w-full text-sm">
+            <div class="overflow-x-auto">
+            <table class="sa-table w-full text-sm">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">Code</th>
@@ -123,14 +126,15 @@
                     @forelse ($team->links as $link)
                         <tr>
                             <td class="py-2 pr-4 font-mono text-xs text-primary">{{ $link->short_code }}</td>
-                            <td class="py-2 pr-4 text-slate-400 text-xs truncate max-w-64">{{ $link->destination_url }}</td>
-                            <td class="py-2">{{ number_format($link->clicks_count) }}</td>
+                            <td data-label="Destination" class="py-2 pr-4 text-slate-400 text-xs truncate max-w-64">{{ $link->destination_url }}</td>
+                            <td data-label="Clicks" class="py-2">{{ number_format($link->clicks_count) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="3" class="py-4 text-center text-slate-400">No links yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>

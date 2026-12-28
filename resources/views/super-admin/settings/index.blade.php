@@ -26,14 +26,14 @@
                 @else
                     <div class="divide-y divide-border-dark">
                         @foreach ($groupSettings as $setting)
-                            <div class="px-5 py-4 flex items-center gap-4">
-                                <div class="w-56 shrink-0">
+                            <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                <div class="sm:w-56 shrink-0 break-words">
                                     <p class="text-sm font-medium text-slate-200">{{ $setting->key }}</p>
                                     @if ($setting->cast)
                                         <p class="text-xs text-slate-500 mt-0.5">Type: {{ $setting->cast }}</p>
                                     @endif
                                 </div>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     @if ($setting->cast === 'boolean')
                                         <div class="flex items-center gap-2">
                                             <input type="hidden"

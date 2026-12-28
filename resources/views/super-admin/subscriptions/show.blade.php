@@ -15,11 +15,11 @@
         <div class="glass-card rounded-xl p-5">
             <h4 class="text-sm font-semibold mb-3">Subscription Info</h4>
             <dl class="space-y-2 text-sm divide-y divide-border-dark">
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">ULID</dt>
                     <dd class="font-mono text-xs">{{ $subscription->ulid }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Subscriber</dt>
                     <dd>
                         @if ($subscription->subscribable)
@@ -29,39 +29,39 @@
                         @endif
                     </dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Type</dt>
                     <dd>{{ class_basename($subscription->subscribable_type) }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Plan</dt>
                     <dd><x-plan-badge :plan="$subscription->plan" :status="$subscription->status" /></dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Gateway</dt>
                     <dd class="capitalize">{{ $subscription->gateway }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Gateway Sub ID</dt>
                     <dd class="font-mono text-xs text-slate-300">{{ $subscription->gateway_subscription_id ?? '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Gateway Customer ID</dt>
                     <dd class="font-mono text-xs text-slate-300">{{ $subscription->gateway_customer_id ?? '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Trial ends</dt>
                     <dd>{{ $subscription->trial_ends_at?->format('d M Y') ?? '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Period start</dt>
                     <dd>{{ $subscription->current_period_start?->format('d M Y') ?? '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Period end</dt>
                     <dd>{{ $subscription->current_period_end?->format('d M Y') ?? '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Cancelled at</dt>
                     <dd>{{ $subscription->cancelled_at?->format('d M Y') ?? '—' }}</dd>
                 </div>
@@ -93,7 +93,7 @@
             <form method="POST" action="{{ route('super-admin.subscriptions.update', $subscription) }}" class="space-y-4">
                 @csrf
                 @method('PUT')
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs text-slate-400 mb-1.5">Plan</label>
                         <select name="plan_id" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
@@ -139,7 +139,8 @@
         {{-- Related invoices --}}
         <div class="glass-card rounded-xl p-5">
             <h4 class="text-sm font-semibold mb-3">Related Invoices</h4>
-            <table class="w-full text-sm">
+            <div class="overflow-x-auto">
+            <table class="sa-table w-full text-sm">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">Invoice</th>
@@ -155,20 +156,21 @@
                                 <a href="{{ route('super-admin.invoices.show', $invoice) }}"
                                    class="font-mono text-xs text-primary hover:underline">{{ $invoice->ulid }}</a>
                             </td>
-                            <td class="py-2 pr-4">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
-                            <td class="py-2 pr-4">
+                            <td data-label="Total" class="py-2 pr-4">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
+                            <td data-label="Status" class="py-2 pr-4">
                                 <span class="px-2 py-0.5 rounded-full text-xs
                                     {{ $invoice->status === 'paid' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-500/10 text-slate-400' }}">
                                     {{ ucfirst($invoice->status) }}
                                 </span>
                             </td>
-                            <td class="py-2 text-slate-400">{{ $invoice->created_at->format('d M Y') }}</td>
+                            <td data-label="Date" class="py-2 text-slate-400">{{ $invoice->created_at->format('d M Y') }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="py-4 text-center text-slate-400">No invoices.</td></tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>

@@ -13,7 +13,7 @@
                    placeholder="Short link, destination or owner's email"
                    class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary" />
         </div>
-        <div class="min-w-36">
+        <div class="flex-1 sm:flex-none min-w-36">
             <label for="status" class="block text-xs text-slate-400 mb-1">Status</label>
             <select name="status" id="status" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All</option>
@@ -28,7 +28,7 @@
 
     {{-- Table --}}
     <div class="glass-card rounded-xl overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="sa-table w-full text-sm">
             <thead class="border-b border-border-dark">
                 <tr class="text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left px-5 py-3">Link</th>
@@ -47,15 +47,15 @@
                             {{-- Plain text on purpose: the destination may be harmful. --}}
                             <p class="text-xs text-slate-500 break-all">{{ $link->destination_url }}</p>
                         </td>
-                        <td class="px-5 py-3 text-slate-400">
+                        <td data-label="Owner" class="px-5 py-3 text-slate-400">
                             @if ($link->user)
                                 <a href="{{ route('super-admin.users.show', $link->user) }}" class="hover:text-primary transition-colors">{{ $link->user->email }}</a>
                             @else
                                 Deleted account
                             @endif
                         </td>
-                        <td class="px-5 py-3">{{ number_format($link->clicks_count) }}</td>
-                        <td class="px-5 py-3 whitespace-nowrap">
+                        <td data-label="Clicks" class="px-5 py-3">{{ number_format($link->clicks_count) }}</td>
+                        <td data-label="Status" class="px-5 py-3 whitespace-nowrap">
                             @if ($link->is_spam_detected)
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-red-500/10 text-red-400">Blocked</span>
                             @elseif ($link->isBlocked())
@@ -66,8 +66,8 @@
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-slate-500/10 text-slate-400">Paused or expired</span>
                             @endif
                         </td>
-                        <td class="px-5 py-3 text-slate-500 whitespace-nowrap">{{ $link->created_at->format('d M Y') }}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td data-label="Created" class="px-5 py-3 text-slate-500 whitespace-nowrap">{{ $link->created_at->format('d M Y') }}</td>
+                        <td data-label="Actions" class="px-5 py-3 text-right">
                             <form method="POST" action="{{ route('super-admin.links.toggle-blocked', $link) }}">
                                 @csrf
                                 @method('PATCH')

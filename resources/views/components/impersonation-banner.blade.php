@@ -1,6 +1,6 @@
 @if (session()->has('impersonator_id'))
-<div class="w-full bg-amber-500 text-black px-6 py-2 flex items-center justify-between text-sm font-medium z-50">
-    <div class="flex items-center gap-2">
+<div class="w-full bg-amber-500 text-black px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-sm font-medium z-50">
+    <div class="flex items-center gap-2 min-w-0 [overflow-wrap:anywhere]">
         <span class="material-symbols-outlined !text-lg">visibility</span>
         <span>
             You are impersonating

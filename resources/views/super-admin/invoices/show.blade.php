@@ -28,10 +28,10 @@
 <div class="max-w-3xl">
     <div class="glass-card rounded-xl p-6">
         {{-- Header --}}
-        <div class="flex items-start justify-between mb-6 pb-6 border-b border-border-dark">
+        <div class="flex flex-col sm:flex-row items-start justify-between gap-4 mb-6 pb-6 border-b border-border-dark">
             <div>
                 <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Invoice</p>
-                <p class="text-2xl font-bold font-mono">{{ $invoice->ulid }}</p>
+                <p class="text-lg sm:text-2xl break-all font-bold font-mono">{{ $invoice->ulid }}</p>
                 @php
                     $statusColors = [
                         'paid'          => 'bg-emerald-500/10 text-emerald-400',
@@ -45,15 +45,15 @@
                     {{ ucfirst($invoice->status) }}
                 </span>
             </div>
-            <div class="text-right">
+            <div class="sm:text-right">
                 <p class="text-xs text-slate-400">Total Amount</p>
                 <p class="text-3xl font-bold text-white">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</p>
             </div>
         </div>
 
         {{-- Details grid --}}
-        <div class="grid grid-cols-2 gap-6 mb-6">
-            <div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+            <div class="min-w-0 break-words">
                 <p class="text-xs text-slate-400 uppercase tracking-wider mb-3">Bill To</p>
                 <p class="font-medium">{{ $invoice->subscribable?->name ?? '—' }}</p>
                 <p class="text-sm text-slate-400">{{ $invoice->subscribable?->email ?? '' }}</p>
@@ -63,27 +63,27 @@
                 <p class="text-xs text-slate-400 uppercase tracking-wider mb-3">Details</p>
                 <dl class="space-y-1 text-sm">
                     <div class="flex gap-2">
-                        <dt class="text-slate-400 w-28">Plan</dt>
+                        <dt class="text-slate-400 w-28 shrink-0">Plan</dt>
                         <dd><x-plan-badge :plan="$invoice->plan" /></dd>
                     </div>
                     <div class="flex gap-2">
-                        <dt class="text-slate-400 w-28">Gateway</dt>
+                        <dt class="text-slate-400 w-28 shrink-0">Gateway</dt>
                         <dd class="capitalize">{{ $invoice->gateway }}</dd>
                     </div>
                     <div class="flex gap-2">
-                        <dt class="text-slate-400 w-28">Gateway Invoice</dt>
+                        <dt class="text-slate-400 w-28 shrink-0">Gateway Invoice</dt>
                         <dd class="font-mono text-xs">{{ $invoice->gateway_invoice_id ?? '—' }}</dd>
                     </div>
                     <div class="flex gap-2">
-                        <dt class="text-slate-400 w-28">Gateway Payment</dt>
+                        <dt class="text-slate-400 w-28 shrink-0">Gateway Payment</dt>
                         <dd class="font-mono text-xs">{{ $invoice->gateway_payment_id ?? '—' }}</dd>
                     </div>
                     <div class="flex gap-2">
-                        <dt class="text-slate-400 w-28">Due Date</dt>
+                        <dt class="text-slate-400 w-28 shrink-0">Due Date</dt>
                         <dd>{{ $invoice->due_at?->format('d M Y') ?? '—' }}</dd>
                     </div>
                     <div class="flex gap-2">
-                        <dt class="text-slate-400 w-28">Paid At</dt>
+                        <dt class="text-slate-400 w-28 shrink-0">Paid At</dt>
                         <dd>{{ $invoice->paid_at?->format('d M Y H:i') ?? '—' }}</dd>
                     </div>
                 </dl>

@@ -39,6 +39,34 @@
         .glass-card  { background: rgba(10,10,10,0.8); backdrop-filter: blur(10px); border: 1px solid #1f1f1f; }
         .neon-glow:hover { box-shadow: 0 0 15px rgba(154,40,235,0.3); }
         [x-cloak] { display: none !important; }
+
+        /* Long ids, emails and addresses wrap instead of widening the page. */
+        main dd { min-width: 0; overflow-wrap: anywhere; }
+        main .justify-between > dd { text-align: right; }
+
+        /* Below lg the sidebar is a drawer. Plain CSS, because Tailwind loads late and would slide it out on every page load. */
+        @media (max-width: 1023px) {
+            #sidebar { position: fixed; inset: 0 auto 0 0; height: auto; max-width: 85vw; z-index: 40; visibility: hidden; transform: translateX(-100%); transition: transform 0.2s, visibility 0.2s; }
+            #sidebar.is-open { visibility: visible; transform: none; }
+        }
+
+        @media (max-width: 767px) {
+            /* iOS zooms into a focused field when its text is smaller than this. */
+            main input:not([type=checkbox], [type=radio]), main select, main textarea { font-size: 16px !important; }
+
+            /* Tables turn into stacked rows. Every cell but the first carries its column name in data-label. */
+            .sa-table, .sa-table tbody { display: block; }
+            .sa-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            .sa-table tr { display: block; padding: 0.75rem 0; }
+            .sa-table td { display: block; max-width: none; padding-top: 0.25rem; padding-bottom: 0.25rem; white-space: normal; overflow-wrap: anywhere; }
+            .sa-table td[data-label] { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-right: 0; text-align: right; }
+            .sa-table td[data-label][class*="px-"] { padding-right: 1.25rem; }
+            .sa-table td[data-label]::before { content: attr(data-label); flex-shrink: 0; font-size: 0.75rem; color: #94a3b8; }
+
+            /* Actions are big enough for a thumb. */
+            .sa-table td[data-label="Actions"] :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; font-size: 0.875rem; }
+            .sa-table td[data-label="Actions"] .material-symbols-outlined { font-size: 1.375rem !important; }
+        }
     </style>
 
     @stack('styles')
@@ -46,7 +74,8 @@
 <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex">
 
     {{-- ══ Sidebar ══════════════════════════════════════════════════════════ --}}
-    <aside class="w-64 border-r border-slate-200 dark:border-border-dark flex flex-col h-screen sticky top-0 bg-white dark:bg-background-dark z-30 shrink-0">
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/70 z-30 lg:!hidden"></div>
+    <aside id="sidebar" class="w-64 border-r border-slate-200 dark:border-border-dark flex flex-col h-screen sticky top-0 bg-white dark:bg-background-dark z-30 shrink-0">
         {{-- Logo --}}
         <div class="p-6 flex items-center gap-3">
             <div class="size-8 bg-primary rounded-lg flex items-center justify-center text-white">
@@ -56,6 +85,9 @@
                 <h1 class="text-sm font-bold tracking-tight leading-none">Super Admin</h1>
                 <p class="text-[10px] text-slate-400 mt-0.5">{{ config('app.name') }}</p>
             </div>
+            <button type="button" id="sidebar-close" class="lg:hidden ml-auto -mr-3 size-11 flex items-center justify-center text-slate-400" aria-label="Close menu">
+                <span class="material-symbols-outlined">close</span>
+            </button>
         </div>
 
         {{-- Nav --}}
@@ -97,7 +129,7 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-slate-400 hover:text-red-400 transition-colors" title="Logout">
+                    <button type="submit" class="max-lg:size-11 text-slate-400 hover:text-red-400 transition-colors" title="Logout" aria-label="Logout">
                         <span class="material-symbols-outlined !text-lg">logout</span>
                     </button>
                 </form>
@@ -112,37 +144,43 @@
         <x-impersonation-banner />
 
         {{-- Top header --}}
-        <header class="h-14 border-b border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark flex items-center px-6 gap-4 shrink-0">
-            <div class="flex-1">
-                <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300">@yield('page-title')</h2>
+        {{-- Below lg the title bar sticks, and the actions sit under it and scroll away. --}}
+        <header class="max-lg:contents h-14 border-b border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark flex items-center px-6 gap-4 shrink-0">
+            <div class="flex-1 min-w-0 max-lg:flex-none max-lg:sticky max-lg:top-0 max-lg:z-20 max-lg:h-14 max-lg:px-2 max-lg:flex max-lg:items-center max-lg:gap-1 max-lg:border-b max-lg:border-border-dark max-lg:bg-background-dark">
+                <button type="button" id="sidebar-open" class="lg:hidden size-11 shrink-0 flex items-center justify-center text-slate-300" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h2 class="truncate text-sm font-semibold text-slate-600 dark:text-slate-300">@yield('page-title')</h2>
             </div>
-            <div class="flex items-center gap-2">
-                @yield('header-actions')
-            </div>
+            @hasSection('header-actions')
+                <div class="flex flex-wrap items-center gap-2 max-lg:px-4 max-lg:pt-4 sm:max-lg:px-6">
+                    @yield('header-actions')
+                </div>
+            @endif
         </header>
 
         {{-- Flash messages --}}
         @if (session('success'))
-            <div class="mx-6 mt-4 px-4 py-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center gap-2">
+            <div class="mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center gap-2">
                 <span class="material-symbols-outlined !text-lg">check_circle</span>
                 {{ session('success') }}
             </div>
         @endif
         @if (session('error'))
-            <div class="mx-6 mt-4 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
+            <div class="mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
                 <span class="material-symbols-outlined !text-lg">error</span>
                 {{ session('error') }}
             </div>
         @endif
         @if (session('info'))
-            <div class="mx-6 mt-4 px-4 py-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm flex items-center gap-2">
+            <div class="mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm flex items-center gap-2">
                 <span class="material-symbols-outlined !text-lg">info</span>
                 {{ session('info') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="mx-6 mt-4 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            <div class="mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
                 <p class="font-medium mb-1">Please fix the following errors:</p>
                 <ul class="list-disc list-inside space-y-0.5">
                     @foreach ($errors->all() as $error)
@@ -153,11 +191,34 @@
         @endif
 
         {{-- Page content --}}
-        <main class="flex-1 p-6 overflow-y-auto">
+        <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
             @yield('content')
         </main>
     </div>
 
+    <script>
+        (() => {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const openButton = document.getElementById('sidebar-open');
+            const closeButton = document.getElementById('sidebar-close');
+
+            const toggle = (open) => {
+                sidebar.classList.toggle('is-open', open);
+                backdrop.classList.toggle('hidden', !open);
+                document.body.classList.toggle('max-lg:overflow-hidden', open);
+                openButton.setAttribute('aria-expanded', open);
+                (open ? closeButton : openButton).focus();
+            };
+
+            openButton.addEventListener('click', () => toggle(true));
+            closeButton.addEventListener('click', () => toggle(false));
+            backdrop.addEventListener('click', () => toggle(false));
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && openButton.getAttribute('aria-expanded') === 'true') toggle(false);
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
