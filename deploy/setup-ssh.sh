@@ -7,8 +7,8 @@ set -euo pipefail
 umask 077
 
 mkdir -p ~/.ssh
-printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
 cat > ~/.ssh/config <<EOF
 Host vps
   HostName $SSH_HOST
@@ -16,6 +16,8 @@ Host vps
   Port $SSH_PORT
   IdentityFile ~/.ssh/deploy_key
   IdentitiesOnly yes
+  BatchMode yes
   StrictHostKeyChecking yes
+  ConnectTimeout 20
   ServerAliveInterval 30
 EOF
