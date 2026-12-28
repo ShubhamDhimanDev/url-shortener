@@ -21,6 +21,7 @@ return [
     'arrow_forward',
     'arrow_outward',
     'bar_chart',
+    'block',
     'campaign',
     'check',
     'check_circle',
