@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\DangerousDestinationException;
 use App\Models\Domain;
 use App\Models\Link;
 use App\Models\Plan;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\Storage;
 
 class LinkService
 {
-    public function __construct(private readonly SpamDetectionService $spam) {}
+    public function __construct(
+        private readonly SpamDetectionService $spam,
+        private readonly WebRiskService $webRisk,
+    ) {}
 
     /**
      * Validate a destination URL: only public http(s) addresses that are not on the blocklist.
@@ -45,6 +49,19 @@ class LinkService
 
         if ($this->spam->isBlocklistedDestination($url)) {
             throw new \InvalidArgumentException('Links to this website are not allowed because it has been reported as harmful.');
+        }
+    }
+
+    /**
+     * Ask Google whether the destination is dangerous. Separate from validateDestinationUrl(),
+     * because each lookup counts, so it should run only once everything else is fine.
+     *
+     * @throws DangerousDestinationException
+     */
+    public function checkDestinationIsSafe(string $url): void
+    {
+        if ($threat = $this->webRisk->findThreat($url)) {
+            throw new DangerousDestinationException($threat);
         }
     }
 

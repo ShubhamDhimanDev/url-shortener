@@ -5,6 +5,7 @@ namespace App\Http\Controllers\App;
 use App\Actions\Links\CreateLinkAction;
 use App\Actions\Links\DeleteLinkAction;
 use App\Actions\Links\UpdateLinkAction;
+use App\Exceptions\DangerousDestinationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Links\StoreLinkRequest;
 use App\Http\Requests\Links\UpdateLinkRequest;
@@ -125,7 +126,7 @@ class LinkController extends Controller
             $link = $this->createLink->execute($user, $team, $request->validated());
         } catch (\InvalidArgumentException $e) {
             // The plan's limit is used up, or the link points somewhere that is not allowed.
-            return back()->withInput($request->except('password'))->with('error', $e->getMessage());
+            return $this->refused($request, $e);
         }
 
         return redirect()->route('app.links.show', $link->ulid)
@@ -184,7 +185,7 @@ class LinkController extends Controller
         try {
             $this->updateLink->execute($link, $request->validated());
         } catch (\InvalidArgumentException $e) {
-            return back()->withInput($request->except('password'))->with('error', $e->getMessage());
+            return $this->refused($request, $e);
         }
 
         return redirect()->route('app.links.show', $link->ulid)
@@ -220,6 +221,16 @@ class LinkController extends Controller
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    /** Back to the form with the reason. */
+    private function refused(Request $request, \InvalidArgumentException $e): RedirectResponse
+    {
+        $back = back()->withInput($request->except('password'))->with('error', $e->getMessage());
+
+        return $e instanceof DangerousDestinationException
+            ? $back->with('threat_url', $e->learnMoreUrl)
+            : $back;
+    }
 
     private function findLink(string $ulid, $user): Link
     {

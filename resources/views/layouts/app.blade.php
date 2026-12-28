@@ -80,7 +80,13 @@
                 @if(session($key))
                     <div @class(['alert mb-5', 'alert-success' => $key === 'success', 'alert-danger' => $key === 'error']) role="{{ $key === 'error' ? 'alert' : 'status' }}">
                         <x-ui.icon :name="$icon" class="!text-[20px]" />
-                        {{ session($key) }}
+                        <span>
+                            {{ session($key) }}
+                            @if($key === 'error' && session('threat_url'))
+                                <a href="{{ session('threat_url') }}" target="_blank" rel="noopener" class="underline">Learn more</a>.
+                                <a href="https://docs.cloud.google.com/web-risk/docs/advisory" target="_blank" rel="noopener" class="underline">Advisory provided by Google</a>.
+                            @endif
+                        </span>
                     </div>
                 @endif
             @endforeach
