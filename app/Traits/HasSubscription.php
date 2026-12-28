@@ -94,7 +94,7 @@ trait HasSubscription
      * How many links this entity may create per month, or null for no limit.
      *
      * After a cancellation the old plan counts until its paid period ends, then the Free
-     * plan does. An entity that never had a subscription predates plans and has no limit.
+     * plan does. Without any subscription there is no limit; only super admins are in that group.
      */
     public function monthlyLinkLimit(): ?int
     {

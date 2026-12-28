@@ -7,6 +7,7 @@ use App\Events\Subscriptions\SubscriptionCancelled;
 use App\Events\Subscriptions\SubscriptionCreated;
 use App\Models\Link;
 use App\Models\Plan;
+use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Event;
@@ -93,6 +94,22 @@ test('upgrading lifts the limit without a cancellation email, and cancelling ret
     expect($user->fresh()->monthlyLinkLimit())->toBe(20);
 });
 
-test('an account from before plans keeps working without a limit', function () {
-    expect(User::factory()->create(['is_active' => true])->monthlyLinkLimit())->toBeNull();
+test('the migration moves older accounts and teams to Free and leaves others alone', function () {
+    $user  = User::factory()->create(['is_active' => true]);
+    $team  = Team::create(['name' => 'Old team', 'slug' => 'old-team', 'owner_id' => $user->id]);
+    $pro   = User::factory()->create(['is_active' => true]);
+    $admin = User::firstWhere('email', 'admin@platform.test');
+    $pro->subscriptions()->create(['plan_id' => Plan::firstWhere('slug', 'pro')->id, 'status' => 'active']);
+
+    expect($user->monthlyLinkLimit())->toBeNull();
+
+    $migration = require database_path('migrations/2026_12_28_081000_move_accounts_without_a_plan_to_free.php');
+    $migration->up();
+    $migration->up();
+
+    expect($user->fresh()->monthlyLinkLimit())->toBe(20)
+        ->and($user->subscriptions()->count())->toBe(1)
+        ->and($team->fresh()->monthlyLinkLimit())->toBe(20)
+        ->and($pro->fresh()->monthlyLinkLimit())->toBe(500)
+        ->and($admin->fresh()->monthlyLinkLimit())->toBeNull();
 });
