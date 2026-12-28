@@ -109,6 +109,10 @@ sudo -u powerhouse php artisan db:seed --force
 
 This creates the super admin `admin@platform.test` with the password `password`, which is visible in this repository. Change both right away, also if an existing database was seeded this way.
 
+## The list of dangerous websites
+
+The scheduler downloads [HaGeZi's threat list](https://github.com/hagezi/dns-blocklists#tif) every day at 04:30, and each deploy does too. Links to websites on it are blocked. **Super admin > Links** shows when it was last updated. To update it by hand, run `php artisan links:update-threat-list` as `powerhouse` in `public_html/current`.
+
 ## Go back to the previous release
 
 Run as `powerhouse`. This does not undo database migrations.

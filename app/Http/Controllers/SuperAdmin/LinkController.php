@@ -4,15 +4,18 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Link;
-use App\Models\Setting;
 use App\Services\SpamDetectionService;
+use App\Services\ThreatListService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class LinkController extends Controller
 {
-    public function __construct(private readonly SpamDetectionService $spam) {}
+    public function __construct(
+        private readonly SpamDetectionService $spam,
+        private readonly ThreatListService $threats,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -35,7 +38,9 @@ class LinkController extends Controller
 
         return view('super-admin.links.index', [
             'links'     => $query->latest()->paginate(25)->withQueryString(),
-            'blocklist' => $this->spam->blocklist(),
+            'blocklist' => $this->spam->websites('blocklist'),
+            'allowlist' => $this->spam->websites('allowlist'),
+            'threatListDate' => $this->threats->updatedAt(),
         ]);
     }
 
@@ -48,16 +53,18 @@ class LinkController extends Controller
             : "/{$link->short_code} is no longer blocked.");
     }
 
-    public function updateBlocklist(Request $request): RedirectResponse
+    /** Saves the websites that are always blocked and those that are always allowed. */
+    public function updateWebsites(Request $request): RedirectResponse
     {
-        $data = $request->validate(['blocklist' => ['nullable', 'string', 'max:65535']]);
+        $data = $request->validate([
+            'blocklist' => ['nullable', 'string', 'max:65535'],
+            'allowlist' => ['nullable', 'string', 'max:65535'],
+        ]);
 
-        Setting::updateOrCreate(
-            ['group' => 'spam', 'key' => 'blocklist'],
-            ['value' => implode("\n", $this->spam->parseBlocklist($data['blocklist'] ?? '')), 'cast' => 'text'],
-        );
-        setting_forget('spam.blocklist');
+        foreach (['blocklist', 'allowlist'] as $list) {
+            $this->spam->saveWebsites($list, $data[$list] ?? '');
+        }
 
-        return back()->with('success', 'Blocked websites saved.');
+        return back()->with('success', 'Websites saved.');
     }
 }

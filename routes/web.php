@@ -264,7 +264,7 @@ Route::prefix('super-admin')
         // Links: block harmful ones
         Route::prefix('links')->name('links.')->group(function () {
             Route::get('/',                     [SuperAdminLinkController::class, 'index'])->name('index');
-            Route::put('/blocklist',            [SuperAdminLinkController::class, 'updateBlocklist'])->name('blocklist');
+            Route::put('/websites',             [SuperAdminLinkController::class, 'updateWebsites'])->name('websites');
             Route::patch('/{link}/toggle-blocked', [SuperAdminLinkController::class, 'toggleBlocked'])->name('toggle-blocked');
         });
 

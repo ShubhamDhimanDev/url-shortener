@@ -26,3 +26,6 @@ Schedule::command('subscriptions:sync')->dailyAt('02:00')->withoutOverlapping()-
 
 // Renew SSL certificates for custom domains expiring within 30 days — runs weekly at 03:00.
 Schedule::command('domains:renew-ssl')->weekly()->at('03:00')->withoutOverlapping()->runInBackground();
+
+// Get the latest list of dangerous websites — runs once a day at 04:30.
+Schedule::command('links:update-threat-list')->dailyAt('04:30')->withoutOverlapping()->runInBackground();
