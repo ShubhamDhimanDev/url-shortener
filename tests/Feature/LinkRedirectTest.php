@@ -18,13 +18,13 @@ beforeEach(function () {
     $this->user->assignRole('individual');
 });
 
-function makeLink(array $data): Link
+function redirectLink(array $data): Link
 {
     return Link::create($data + ['user_id' => test()->user->id, 'short_code' => 'spring', 'destination_url' => 'https://example.com/']);
 }
 
 test('UTM tags land where the destination can read them', function (string $address, string $expected) {
-    makeLink(['destination_url' => $address, 'utm_source' => 'news letter', 'utm_medium' => 'email']);
+    redirectLink(['destination_url' => $address, 'utm_source' => 'news letter', 'utm_medium' => 'email']);
 
     $this->get('/spring')->assertRedirect($expected);
 })->with([
@@ -36,13 +36,13 @@ test('UTM tags land where the destination can read them', function (string $addr
 ]);
 
 test('an address without UTM tags is passed on unchanged', function () {
-    makeLink(['destination_url' => 'https://example.com/?a=1&&b=2#x?y']);
+    redirectLink(['destination_url' => 'https://example.com/?a=1&&b=2#x?y']);
 
     $this->get('/spring')->assertRedirect('https://example.com/?a=1&&b=2#x?y');
 });
 
 test('a link with trackers keeps the address intact and safe', function () {
-    makeLink(['destination_url' => 'https://example.com/?a=1&b=</script>"\'', 'meta_pixel_id' => '123', 'google_tag_id' => 'G-1']);
+    redirectLink(['destination_url' => 'https://example.com/?a=1&b=</script>"\'', 'meta_pixel_id' => '123', 'google_tag_id' => 'G-1']);
 
     $html = $this->get('/spring')->assertOk()->getContent();
 
@@ -52,7 +52,7 @@ test('a link with trackers keeps the address intact and safe', function () {
 });
 
 test('a click records the UTM tags of the link, or those of the visited address', function () {
-    makeLink(['utm_source' => 'newsletter', 'utm_medium' => 'email']);
+    redirectLink(['utm_source' => 'newsletter', 'utm_medium' => 'email']);
 
     $this->get('/spring?utm_source=poster&utm_term[]=x');
 
@@ -60,7 +60,7 @@ test('a click records the UTM tags of the link, or those of the visited address'
 });
 
 test('an expired link stays in its owner\'s list and does not open', function () {
-    $link = makeLink(['title' => 'Old sale', 'expires_at' => now()->subDay()]);
+    $link = redirectLink(['title' => 'Old sale', 'expires_at' => now()->subDay()]);
     $this->artisan('schedule:list')->doesntExpectOutputToContain('links:expire');
 
     $this->get('/spring')->assertStatus(410);
@@ -71,7 +71,7 @@ test('an expired link stays in its owner\'s list and does not open', function ()
 });
 
 test('links that the old job deleted come back, and links their owner deleted do not', function () {
-    $deleted = fn (string $code, string $at, array $data = []) => tap(makeLink($data + ['short_code' => $code, 'is_active' => false, 'expires_at' => '2026-12-20 08:30:00']),
+    $deleted = fn (string $code, string $at, array $data = []) => tap(redirectLink($data + ['short_code' => $code, 'is_active' => false, 'expires_at' => '2026-12-20 08:30:00']),
         fn (Link $link) => Link::whereKey($link->id)->toBase()->update(['deleted_at' => $at]));
 
     $byJob       = $deleted('job', '2026-12-20 09:00:04');
