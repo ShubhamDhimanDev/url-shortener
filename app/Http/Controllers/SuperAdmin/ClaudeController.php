@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Services\ActivityRecorder;
 use App\Services\ClaudeConnectionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -20,9 +21,10 @@ class ClaudeController extends Controller
         ]);
     }
 
-    public function disconnect(string $connection): RedirectResponse
+    public function disconnect(string $connection, ActivityRecorder $activity): RedirectResponse
     {
         $this->connections->disconnect($this->connections->find($connection));
+        $activity->record('claude.disconnected', 'Disconnected Claude from this site');
 
         return back()->with('success', 'Disconnected. Claude can no longer read or change anything here through that connection.');
     }

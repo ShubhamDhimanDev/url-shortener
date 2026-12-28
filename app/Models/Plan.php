@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ActivityRecorder;
 use App\Traits\HasUlid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -93,6 +94,8 @@ class Plan extends Model
         foreach ($planIds as $sortOrder => $planId) {
             static::where('id', $planId)->update(['sort_order' => $sortOrder]);
         }
+
+        app(ActivityRecorder::class)->record('plan.updated', 'Changed the order of the plans');
     }
 
     public function deleteAsAdmin(): void

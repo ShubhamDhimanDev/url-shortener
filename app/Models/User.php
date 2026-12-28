@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ActivityRecorder;
 use App\Traits\HasSubscription;
 use App\Traits\HasUlid;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -150,6 +151,17 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
             report($e);
 
             return false;
+        }
+    }
+
+    /** Gives the account this role instead of the roles it has. */
+    public function changeRole(string $role): void
+    {
+        $before = $this->getRoleNames()->implode(', ');
+        $this->syncRoles([$role]);
+
+        if ($before !== $role) {
+            app(ActivityRecorder::class)->record('account.updated', "Changed account {$this->email}", $this, ['role' => [$before, $role]]);
         }
     }
 

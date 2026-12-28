@@ -7,13 +7,17 @@ use App\Contracts\PaymentGatewayInterface;
 use App\Models\Link;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Observers\ActivityObserver;
 use App\Observers\LinkObserver;
 use App\Observers\SubscriptionObserver;
 use App\Observers\UserObserver;
+use App\Services\ActivityRecorder;
 use App\Services\Analytics\AnalyticsService;
 use App\Services\Payment\PaymentGatewayManager;
 use Carbon\CarbonInterval;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
@@ -36,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AnalyticsService::class);
         $this->app->alias(AnalyticsService::class, AnalyticsDriverInterface::class);
 
+        // One instance, because it can be paused.
+        $this->app->singleton(ActivityRecorder::class);
+
         // Before Passport adds its routes. Only the sign-in that Claude uses is needed.
         Passport::$deviceCodeGrantEnabled = false;
     }
@@ -47,6 +54,19 @@ class AppServiceProvider extends ServiceProvider
     {
         // ── Observers ────────────────────────────────────────────────────────
         // Registered here so they apply for every request / queue worker.
+        // The activity log comes first: the other observers may save the record again, which hides what changed.
+        foreach (ActivityObserver::models() as $model) {
+            $model::observe(ActivityObserver::class);
+        }
+
+        // A wrong password for an existing account. Other addresses are not logged, because anyone can
+        // try as many as they like, and a person may type a password in the wrong field.
+        Event::listen(function (Failed $event) {
+            if ($event->user instanceof User) {
+                app(ActivityRecorder::class)->record('account.sign_in_failed', "Wrong password for account {$event->user->email}", $event->user);
+            }
+        });
+
         Link::observe(LinkObserver::class);
         User::observe(UserObserver::class);
         Subscription::observe(SubscriptionObserver::class);
@@ -60,6 +80,9 @@ class AppServiceProvider extends ServiceProvider
 
             return response()->view('auth.connect-claude', $parameters);
         });
+
+        // Only a person who presses Connect creates a code, so this skips the hourly renewals.
+        Passport::authCodeModel()::created(fn () => app(ActivityRecorder::class)->record('claude.connected', 'Connected Claude to this site'));
 
         // ── View Composers ───────────────────────────────────────────────────
         // Share the current subscription with all views for feature-gating.

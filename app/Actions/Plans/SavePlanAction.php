@@ -4,6 +4,7 @@ namespace App\Actions\Plans;
 
 use App\Models\Plan;
 use App\Models\PlanFeature;
+use App\Services\ActivityRecorder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -12,6 +13,8 @@ use Illuminate\Support\Str;
  */
 class SavePlanAction
 {
+    public function __construct(private readonly ActivityRecorder $activity) {}
+
     public function create(array $data): Plan
     {
         $plan = Plan::create([
@@ -40,7 +43,17 @@ class SavePlanAction
             'currency', 'trial_days', 'is_active', 'is_public',
         ]));
 
+        $before = $plan->features()->pluck('feature_value', 'feature_key');
         $this->syncFeatures($plan, $data['features'] ?? []);
+        $after = $plan->features()->pluck('feature_value', 'feature_key');
+
+        $changes = $before->merge($after)->keys()
+            ->filter(fn ($key) => $before->get($key) !== $after->get($key))
+            ->mapWithKeys(fn ($key) => [$key => [$before->get($key, ''), $after->get($key)]]);
+
+        if ($changes->isNotEmpty()) {
+            $this->activity->record('plan.updated', "Changed what plan {$plan->name} includes", $plan, $changes->all());
+        }
     }
 
     private function syncFeatures(Plan $plan, array $features): void

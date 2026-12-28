@@ -23,7 +23,7 @@ class CreateUserAction
         ]);
 
         if (filled($data['role'] ?? null)) {
-            $user->syncRoles([$data['role']]);
+            $user->changeRole($data['role']);
         }
 
         if (! $user->hasRole('super_admin')) {

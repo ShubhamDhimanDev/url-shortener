@@ -113,7 +113,7 @@ test('a super admin connects Claude, which can renew its access', function () {
         'protocolVersion' => '2025-06-18', 'capabilities' => (object) [], 'clientInfo' => ['name' => 'Claude', 'version' => '1'],
     ])->assertOk()->assertJsonPath('result.serverInfo.name', 'URL Shortener Super Admin');
     $tools = ($this->mcp)($tokens['access_token'])->assertOk()->json('result.tools');
-    expect($tools)->toHaveCount(37);
+    expect($tools)->toHaveCount(38);
 
     $new = ($this->refresh)($tokens)->assertOk()->json();
     ($this->mcp)($new['access_token'])->assertOk();

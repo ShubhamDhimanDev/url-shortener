@@ -172,7 +172,7 @@ class TeamController extends Controller
             return back()->with('error', 'Team owners cannot leave. Transfer ownership first.');
         }
 
-        TeamMember::where('team_id', $team->id)->where('user_id', $user->id)->delete();
+        TeamMember::where('team_id', $team->id)->where('user_id', $user->id)->first()?->delete();
 
         if (session('active_team_id') === $team->id) {
             session()->forget('active_team_id');
