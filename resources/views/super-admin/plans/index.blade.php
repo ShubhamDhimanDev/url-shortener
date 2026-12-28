@@ -12,8 +12,8 @@
 
 @section('content')
 <div class="space-y-4">
-    <div class="glass-card rounded-xl overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="glass-card rounded-xl overflow-x-auto">
+        <table class="sa-table w-full text-sm">
             <thead class="border-b border-border-dark">
                 <tr class="text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left px-5 py-3">Plan</th>
@@ -35,19 +35,19 @@
                                 <div class="text-xs text-slate-400 mt-0.5 max-w-48 truncate">{{ $plan->description }}</div>
                             @endif
                         </td>
-                        <td class="px-5 py-3">
+                        <td data-label="Price/mo" class="px-5 py-3">
                             @if ($plan->price_monthly == 0) Free
                             @else {{ $plan->currency }} {{ number_format($plan->price_monthly, 2) }}
                             @endif
                         </td>
-                        <td class="px-5 py-3">
+                        <td data-label="Price/yr" class="px-5 py-3">
                             @if ($plan->price_yearly == 0) Free
                             @else {{ $plan->currency }} {{ number_format($plan->price_yearly, 2) }}
                             @endif
                         </td>
-                        <td class="px-5 py-3">{{ $plan->trial_days ?: '—' }}</td>
-                        <td class="px-5 py-3">{{ number_format($plan->subscriptions_count) }}</td>
-                        <td class="px-5 py-3">
+                        <td data-label="Trial Days" class="px-5 py-3">{{ $plan->trial_days ?: '—' }}</td>
+                        <td data-label="Subscribers" class="px-5 py-3">{{ number_format($plan->subscriptions_count) }}</td>
+                        <td data-label="Flags" class="px-5 py-3">
                             <div class="flex gap-1 flex-wrap">
                                 @if ($plan->is_active)
                                     <span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400">Active</span>
@@ -59,10 +59,10 @@
                                 @endif
                             </div>
                         </td>
-                        <td class="px-5 py-3 text-right">
+                        <td data-label="Actions" class="px-5 py-3 text-right">
                             <div class="flex items-center justify-end gap-2">
                                 <a href="{{ route('super-admin.plans.edit', $plan) }}"
-                                   class="text-slate-400 hover:text-primary transition-colors">
+                                   class="text-slate-400 hover:text-primary transition-colors" title="Edit">
                                     <span class="material-symbols-outlined !text-base">edit</span>
                                 </a>
                                 <form method="POST" action="{{ route('super-admin.plans.toggle-active', $plan) }}">
@@ -80,7 +80,7 @@
                                           onsubmit="return confirm('Delete plan {{ addslashes($plan->name) }}?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-slate-400 hover:text-red-400 transition-colors">
+                                        <button type="submit" class="text-slate-400 hover:text-red-400 transition-colors" title="Delete">
                                             <span class="material-symbols-outlined !text-base">delete</span>
                                         </button>
                                     </form>

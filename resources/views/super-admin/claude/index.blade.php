@@ -16,7 +16,7 @@
     {{-- Connections --}}
     <div class="glass-card rounded-xl overflow-x-auto">
         <h3 class="px-5 py-4 text-sm font-semibold border-b border-border-dark">Connected now</h3>
-        <table class="w-full text-sm">
+        <table class="sa-table w-full text-sm">
             <thead class="border-b border-border-dark">
                 <tr class="text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left px-5 py-3">App</th>
@@ -32,9 +32,9 @@
                             {{ $connection->client->name }}
                             <p class="text-xs text-slate-500">{{ parse_url($connection->client->redirect_uris[0] ?? '', PHP_URL_HOST) }}</p>
                         </td>
-                        <td class="px-5 py-3 text-slate-400">{{ $connection->user?->email ?? 'Deleted account' }}</td>
-                        <td class="px-5 py-3 text-slate-500 whitespace-nowrap">{{ $connection->created_at->diffForHumans() }}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td data-label="Super admin" class="px-5 py-3 text-slate-400">{{ $connection->user?->email ?? 'Deleted account' }}</td>
+                        <td data-label="Last renewed" class="px-5 py-3 text-slate-500 whitespace-nowrap">{{ $connection->created_at->diffForHumans() }}</td>
+                        <td data-label="Actions" class="px-5 py-3 text-right">
                             <form method="POST" action="{{ route('super-admin.claude.disconnect', $connection->id) }}">
                                 @csrf
                                 @method('DELETE')
@@ -54,7 +54,7 @@
     {{-- What Claude changed --}}
     <div class="glass-card rounded-xl overflow-x-auto">
         <h3 class="px-5 py-4 text-sm font-semibold border-b border-border-dark">Changes made by Claude</h3>
-        <table class="w-full text-sm">
+        <table class="sa-table w-full text-sm">
             <tbody class="divide-y divide-border-dark">
                 @forelse ($changes as $change)
                     <tr>
@@ -62,8 +62,8 @@
                             {{ $change->description }}
                             <p class="text-xs text-slate-500 break-all font-mono mt-1">{{ json_encode($change->properties, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</p>
                         </td>
-                        <td class="px-5 py-3 align-top text-slate-400">{{ $change->causer?->email ?? 'Deleted account' }}</td>
-                        <td class="px-5 py-3 align-top text-slate-500 whitespace-nowrap">{{ $change->created_at->diffForHumans() }}</td>
+                        <td data-label="Super admin" class="px-5 py-3 align-top text-slate-400">{{ $change->causer?->email ?? 'Deleted account' }}</td>
+                        <td data-label="When" class="px-5 py-3 align-top text-slate-500 whitespace-nowrap">{{ $change->created_at->diffForHumans() }}</td>
                     </tr>
                 @empty
                     <tr>

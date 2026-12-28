@@ -7,18 +7,18 @@
 
     {{-- Date filter --}}
     <form method="GET" class="glass-card rounded-xl p-4 flex flex-wrap gap-3 items-end">
-        <div>
+        <div class="flex-1 sm:flex-none">
             <label class="block text-xs text-slate-400 mb-1">From</label>
             <input type="date" name="from" value="{{ request('from', $from->toDateString()) }}"
-                   class="bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary" />
+                   class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary" />
         </div>
-        <div>
+        <div class="flex-1 sm:flex-none">
             <label class="block text-xs text-slate-400 mb-1">To</label>
             <input type="date" name="to" value="{{ request('to', $to->toDateString()) }}"
-                   class="bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary" />
+                   class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary" />
         </div>
         <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm rounded-lg">Apply</button>
-        <div class="flex gap-2 ml-2">
+        <div class="flex gap-2 sm:ml-2">
             <a href="{{ route('super-admin.analytics.index', ['from' => now()->subDays(6)->toDateString(), 'to' => now()->toDateString()]) }}"
                class="px-3 py-2 bg-white/5 hover:bg-white/10 text-xs rounded-lg">7D</a>
             <a href="{{ route('super-admin.analytics.index', ['from' => now()->subDays(29)->toDateString(), 'to' => now()->toDateString()]) }}"
@@ -43,7 +43,7 @@
         {{-- Top Links --}}
         <div class="glass-card rounded-xl p-5">
             <h3 class="text-sm font-semibold mb-4">Top Links by Clicks</h3>
-            <table class="w-full text-sm">
+            <table class="w-full text-sm [overflow-wrap:anywhere] [&_th]:whitespace-nowrap">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">Short Code</th>
@@ -118,7 +118,7 @@
         {{-- Top Users --}}
         <div class="glass-card rounded-xl p-5">
             <h3 class="text-sm font-semibold mb-4">Top Users by Links</h3>
-            <table class="w-full text-sm">
+            <table class="w-full text-sm [overflow-wrap:anywhere] [&_th]:whitespace-nowrap">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">User</th>

@@ -11,11 +11,11 @@
     $iconBg = $colors[$color] ?? $colors['primary'];
 @endphp
 
-<div class="glass-card rounded-xl p-5">
-    <div class="flex items-start justify-between">
-        <div>
+<div class="glass-card rounded-xl p-4 sm:p-5">
+    <div class="flex flex-col-reverse sm:flex-row items-start justify-between gap-3">
+        <div class="min-w-0 max-w-full">
             <p class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium">{{ $label }}</p>
-            <p class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">{{ $value }}</p>
+            <p class="text-xl sm:text-2xl break-words font-bold mt-1 text-slate-900 dark:text-white">{{ $value }}</p>
             @if ($trend !== null)
                 <p class="text-xs mt-1 {{ $trend >= 0 ? 'text-emerald-400' : 'text-red-400' }}">
                     <span class="material-symbols-outlined !text-sm align-middle">

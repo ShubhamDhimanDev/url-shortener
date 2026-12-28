@@ -32,10 +32,10 @@
         {{-- Profile card --}}
         <div class="glass-card rounded-xl p-5">
             <div class="flex items-center gap-4 mb-5">
-                <div class="size-16 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xl">
+                <div class="size-16 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xl shrink-0">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
-                <div>
+                <div class="min-w-0 break-words">
                     <h3 class="font-semibold text-slate-900 dark:text-white">{{ $user->name }}</h3>
                     <p class="text-sm text-slate-500">{{ $user->email }}</p>
                     <span class="mt-1 inline-block px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
@@ -44,11 +44,11 @@
                 </div>
             </div>
             <dl class="space-y-2 text-sm divide-y divide-border-dark">
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">ULID</dt>
                     <dd class="font-mono text-xs text-slate-300">{{ $user->ulid }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Status</dt>
                     <dd>
                         @if ($user->is_active)
@@ -58,19 +58,19 @@
                         @endif
                     </dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Email verified</dt>
                     <dd>{{ $user->email_verified_at ? $user->email_verified_at->format('d M Y') : '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Last login</dt>
                     <dd>{{ $user->last_login_at?->diffForHumans() ?? '—' }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Joined</dt>
                     <dd>{{ $user->created_at->format('d M Y') }}</dd>
                 </div>
-                <div class="flex justify-between py-2">
+                <div class="flex justify-between gap-4 py-2">
                     <dt class="text-slate-400">Timezone</dt>
                     <dd>{{ $user->timezone ?? '—' }}</dd>
                 </div>
@@ -83,20 +83,20 @@
             @if ($user->subscription)
                 @php $sub = $user->subscription; @endphp
                 <dl class="space-y-2 text-sm divide-y divide-border-dark">
-                    <div class="flex justify-between py-2">
+                    <div class="flex justify-between gap-4 py-2">
                         <dt class="text-slate-400">Plan</dt>
                         <dd><x-plan-badge :plan="$sub->plan" :status="$sub->status" /></dd>
                     </div>
-                    <div class="flex justify-between py-2">
+                    <div class="flex justify-between gap-4 py-2">
                         <dt class="text-slate-400">Gateway</dt>
                         <dd class="capitalize">{{ $sub->gateway }}</dd>
                     </div>
-                    <div class="flex justify-between py-2">
+                    <div class="flex justify-between gap-4 py-2">
                         <dt class="text-slate-400">Period ends</dt>
                         <dd>{{ $sub->current_period_end?->format('d M Y') ?? '—' }}</dd>
                     </div>
                     @if ($sub->trial_ends_at)
-                        <div class="flex justify-between py-2">
+                        <div class="flex justify-between gap-4 py-2">
                             <dt class="text-slate-400">Trial ends</dt>
                             <dd>{{ $sub->trial_ends_at->format('d M Y') }}</dd>
                         </div>
@@ -157,7 +157,8 @@
                 <h4 class="text-sm font-semibold">Recent Links</h4>
                 <span class="text-xs text-slate-400">{{ $user->links->count() }} shown</span>
             </div>
-            <table class="w-full text-sm">
+            <div class="overflow-x-auto">
+            <table class="sa-table w-full text-sm">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">Short code</th>
@@ -170,15 +171,16 @@
                     @forelse ($user->links as $link)
                         <tr>
                             <td class="py-2 pr-4 font-mono text-primary text-xs">{{ $link->short_code }}</td>
-                            <td class="py-2 pr-4 text-slate-400 text-xs truncate max-w-48">{{ $link->destination_url }}</td>
-                            <td class="py-2 pr-4">{{ number_format($link->clicks_count) }}</td>
-                            <td class="py-2 text-slate-400">{{ $link->created_at->format('d M') }}</td>
+                            <td data-label="Destination" class="py-2 pr-4 text-slate-400 text-xs truncate max-w-48">{{ $link->destination_url }}</td>
+                            <td data-label="Clicks" class="py-2 pr-4">{{ number_format($link->clicks_count) }}</td>
+                            <td data-label="Created" class="py-2 text-slate-400">{{ $link->created_at->format('d M') }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="py-4 text-center text-slate-400">No links yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         {{-- Recent invoices --}}
@@ -186,7 +188,8 @@
             <div class="flex items-center justify-between mb-3">
                 <h4 class="text-sm font-semibold">Recent Invoices</h4>
             </div>
-            <table class="w-full text-sm">
+            <div class="overflow-x-auto">
+            <table class="sa-table w-full text-sm">
                 <thead>
                     <tr class="text-xs text-slate-400 uppercase tracking-wider border-b border-border-dark">
                         <th class="text-left py-2 pr-4">Invoice</th>
@@ -202,20 +205,21 @@
                                 <a href="{{ route('super-admin.invoices.show', $invoice) }}"
                                    class="font-mono text-xs text-primary hover:underline">{{ $invoice->ulid }}</a>
                             </td>
-                            <td class="py-2 pr-4">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
-                            <td class="py-2 pr-4">
+                            <td data-label="Amount" class="py-2 pr-4">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
+                            <td data-label="Status" class="py-2 pr-4">
                                 <span class="px-2 py-0.5 rounded-full text-xs
                                     {{ $invoice->status === 'paid' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-500/10 text-slate-400' }}">
                                     {{ ucfirst($invoice->status) }}
                                 </span>
                             </td>
-                            <td class="py-2 text-slate-400">{{ $invoice->created_at->format('d M Y') }}</td>
+                            <td data-label="Date" class="py-2 text-slate-400">{{ $invoice->created_at->format('d M Y') }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="py-4 text-center text-slate-400">No invoices.</td></tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>

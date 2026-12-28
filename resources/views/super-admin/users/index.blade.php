@@ -21,7 +21,7 @@
                    placeholder="Name or email…"
                    class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary" />
         </div>
-        <div class="min-w-36">
+        <div class="flex-1 sm:flex-none min-w-36">
             <label class="block text-xs text-slate-400 mb-1">Role</label>
             <select name="role" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All Roles</option>
@@ -32,7 +32,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="min-w-36">
+        <div class="flex-1 sm:flex-none min-w-36">
             <label class="block text-xs text-slate-400 mb-1">Status</label>
             <select name="status" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All</option>
@@ -41,7 +41,7 @@
                 <option value="deleted" @selected(request('status') === 'deleted')>Deleted</option>
             </select>
         </div>
-        <div class="min-w-40">
+        <div class="flex-1 sm:flex-none min-w-40">
             <label class="block text-xs text-slate-400 mb-1">Plan</label>
             <select name="plan_id" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All Plans</option>
@@ -57,8 +57,8 @@
     </form>
 
     {{-- Table --}}
-    <div class="glass-card rounded-xl overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="glass-card rounded-xl overflow-x-auto">
+        <table class="sa-table w-full text-sm">
             <thead class="border-b border-border-dark">
                 <tr class="text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left px-5 py-3">User</th>
@@ -77,22 +77,22 @@
                                 <div class="size-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 text-primary font-semibold text-xs">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>
-                                <div>
+                                <div class="min-w-0">
                                     <a href="{{ route('super-admin.users.show', $user) }}"
                                        class="font-medium hover:text-primary transition-colors">{{ $user->name }}</a>
                                     <p class="text-xs text-slate-500">{{ $user->email }}</p>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-5 py-3">
+                        <td data-label="Role" class="px-5 py-3">
                             <span class="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary">
                                 {{ $user->roles->first()?->name ?? '–' }}
                             </span>
                         </td>
-                        <td class="px-5 py-3">
+                        <td data-label="Plan" class="px-5 py-3">
                             <x-plan-badge :plan="$user->subscription?->plan" :status="$user->subscription?->status" />
                         </td>
-                        <td class="px-5 py-3">
+                        <td data-label="Status" class="px-5 py-3">
                             @if ($user->trashed())
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-red-500/10 text-red-400">Deleted</span>
                             @elseif ($user->is_active)
@@ -101,8 +101,8 @@
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-slate-500/10 text-slate-400">Inactive</span>
                             @endif
                         </td>
-                        <td class="px-5 py-3 text-slate-500">{{ $user->created_at->format('d M Y') }}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td data-label="Joined" class="px-5 py-3 text-slate-500">{{ $user->created_at->format('d M Y') }}</td>
+                        <td data-label="Actions" class="px-5 py-3 text-right">
                             <div class="flex items-center justify-end gap-2">
                                 @if ($user->trashed())
                                     <form method="POST" action="{{ route('super-admin.users.restore', $user->id) }}">

@@ -13,7 +13,7 @@
                    placeholder="ULID or gateway ID…"
                    class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary" />
         </div>
-        <div class="min-w-36">
+        <div class="flex-1 sm:flex-none min-w-36">
             <label class="block text-xs text-slate-400 mb-1">Status</label>
             <select name="status" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All</option>
@@ -22,7 +22,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="min-w-36">
+        <div class="flex-1 sm:flex-none min-w-36">
             <label class="block text-xs text-slate-400 mb-1">Gateway</label>
             <select name="gateway" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All</option>
@@ -38,8 +38,8 @@
     </form>
 
     {{-- Table --}}
-    <div class="glass-card rounded-xl overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="glass-card rounded-xl overflow-x-auto">
+        <table class="sa-table w-full text-sm">
             <thead class="border-b border-border-dark">
                 <tr class="text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left px-5 py-3">Invoice</th>
@@ -58,12 +58,12 @@
                             <a href="{{ route('super-admin.invoices.show', $invoice) }}"
                                class="font-mono text-xs text-primary hover:underline">{{ $invoice->ulid }}</a>
                         </td>
-                        <td class="px-5 py-3 text-slate-400">{{ $invoice->subscribable?->name ?? '—' }}</td>
-                        <td class="px-5 py-3">
+                        <td data-label="Subscriber" class="px-5 py-3 text-slate-400">{{ $invoice->subscribable?->name ?? '—' }}</td>
+                        <td data-label="Plan" class="px-5 py-3">
                             <x-plan-badge :plan="$invoice->plan" />
                         </td>
-                        <td class="px-5 py-3 font-medium">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
-                        <td class="px-5 py-3">
+                        <td data-label="Amount" class="px-5 py-3 font-medium">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
+                        <td data-label="Status" class="px-5 py-3">
                             @php
                                 $statusColors = [
                                     'paid'          => 'bg-emerald-500/10 text-emerald-400',
@@ -77,8 +77,8 @@
                                 {{ ucfirst($invoice->status) }}
                             </span>
                         </td>
-                        <td class="px-5 py-3 text-slate-400">{{ $invoice->created_at->format('d M Y') }}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td data-label="Date" class="px-5 py-3 text-slate-400">{{ $invoice->created_at->format('d M Y') }}</td>
+                        <td data-label="Actions" class="px-5 py-3 text-right">
                             <div class="flex items-center justify-end gap-2">
                                 <a href="{{ route('super-admin.invoices.download', $invoice) }}"
                                    class="text-slate-400 hover:text-primary transition-colors" title="Download PDF">

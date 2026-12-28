@@ -13,7 +13,7 @@
                    placeholder="Name or slug…"
                    class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary" />
         </div>
-        <div class="min-w-36">
+        <div class="flex-1 sm:flex-none min-w-36">
             <label class="block text-xs text-slate-400 mb-1">Status</label>
             <select name="status" class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-primary">
                 <option value="">All</option>
@@ -29,8 +29,8 @@
     </form>
 
     {{-- Table --}}
-    <div class="glass-card rounded-xl overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="glass-card rounded-xl overflow-x-auto">
+        <table class="sa-table w-full text-sm">
             <thead class="border-b border-border-dark">
                 <tr class="text-xs text-slate-400 uppercase tracking-wider">
                     <th class="text-left px-5 py-3">Team</th>
@@ -50,12 +50,12 @@
                                class="font-medium hover:text-primary transition-colors">{{ $team->name }}</a>
                             <p class="text-xs text-slate-500">{{ $team->slug }}</p>
                         </td>
-                        <td class="px-5 py-3 text-slate-400">{{ $team->owner?->name ?? '—' }}</td>
-                        <td class="px-5 py-3">{{ $team->members_count }}</td>
-                        <td class="px-5 py-3">
+                        <td data-label="Owner" class="px-5 py-3 text-slate-400">{{ $team->owner?->name ?? '—' }}</td>
+                        <td data-label="Members" class="px-5 py-3">{{ $team->members_count }}</td>
+                        <td data-label="Plan" class="px-5 py-3">
                             <x-plan-badge :plan="$team->subscription?->plan" :status="$team->subscription?->status" />
                         </td>
-                        <td class="px-5 py-3">
+                        <td data-label="Status" class="px-5 py-3">
                             @if ($team->trashed())
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-red-500/10 text-red-400">Deleted</span>
                             @elseif ($team->is_active)
@@ -64,8 +64,8 @@
                                 <span class="px-2 py-0.5 rounded-full text-xs bg-slate-500/10 text-slate-400">Inactive</span>
                             @endif
                         </td>
-                        <td class="px-5 py-3 text-slate-500">{{ $team->created_at->format('d M Y') }}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td data-label="Created" class="px-5 py-3 text-slate-500">{{ $team->created_at->format('d M Y') }}</td>
+                        <td data-label="Actions" class="px-5 py-3 text-right">
                             <div class="flex items-center justify-end gap-2">
                                 @if ($team->trashed())
                                     <form method="POST" action="{{ route('super-admin.teams.restore', $team->id) }}">
@@ -75,14 +75,14 @@
                                     </form>
                                 @else
                                     <a href="{{ route('super-admin.teams.edit', $team) }}"
-                                       class="text-slate-400 hover:text-primary transition-colors">
+                                       class="text-slate-400 hover:text-primary transition-colors" title="Edit">
                                         <span class="material-symbols-outlined !text-base">edit</span>
                                     </a>
                                     <form method="POST" action="{{ route('super-admin.teams.destroy', $team) }}"
                                           onsubmit="return confirm('Delete team {{ addslashes($team->name) }}?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-slate-400 hover:text-red-400 transition-colors">
+                                        <button type="submit" class="text-slate-400 hover:text-red-400 transition-colors" title="Delete">
                                             <span class="material-symbols-outlined !text-base">delete</span>
                                         </button>
                                     </form>
