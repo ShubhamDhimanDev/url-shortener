@@ -2,7 +2,6 @@
 
 namespace App\Actions\Links;
 
-use App\Events\Links\LinkCreated;
 use App\Models\Link;
 use App\Models\Team;
 use App\Models\User;
@@ -111,9 +110,6 @@ class CreateLinkAction
         if (! empty($data['tag_ids'])) {
             $link->tags()->sync($data['tag_ids']);
         }
-
-        // ── 9. Fire event ────────────────────────────────────────────────────
-        LinkCreated::dispatch($link);
 
         return $link;
     }

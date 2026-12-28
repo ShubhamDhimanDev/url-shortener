@@ -3,7 +3,6 @@
 namespace App\Actions\Subscriptions;
 
 use App\Contracts\PaymentGatewayInterface;
-use App\Events\Subscriptions\SubscriptionCancelled;
 use App\Models\Subscription;
 
 class CancelSubscriptionAction
@@ -21,9 +20,5 @@ class CancelSubscriptionAction
             'cancelled_at' => now(),
             'ends_at'      => $subscription->current_period_end,
         ]);
-
-        // Observer on Subscription will also fire SubscriptionCancelled,
-        // but we fire explicitly here for immediate action.
-        event(new SubscriptionCancelled($subscription));
     }
 }

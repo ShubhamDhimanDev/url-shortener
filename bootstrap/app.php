@@ -10,6 +10,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Listeners are listed in EventServiceProvider. Finding them automatically as well runs each one twice.
+    ->withEvents(discover: false)
     ->withMiddleware(function (Middleware $middleware): void {
         // Exclude payment webhook routes from CSRF verification
         $middleware->validateCsrfTokens(except: [
