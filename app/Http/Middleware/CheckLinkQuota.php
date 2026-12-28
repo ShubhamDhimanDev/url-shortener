@@ -37,22 +37,15 @@ class CheckLinkQuota
                 ?->team;
         }
 
-        $entity       = $team ?? $user;
-        $subscription = method_exists($entity, 'activeSubscription') ? $entity->activeSubscription() : null;
+        $limit = ($team ?? $user)->monthlyLinkLimit();
 
-        $limit = $subscription?->plan
-            ?->features()
-            ->where('feature_key', 'links_per_month')
-            ->value('feature_value');
-
-        // Unlimited (0 or null means no cap)
-        if ($limit === null || (int) $limit <= 0) {
+        if ($limit === null) {
             return $next($request);
         }
 
         $used = $this->linkService->monthlyLinkCount($user, $team);
 
-        if ($used >= (int) $limit) {
+        if ($used >= $limit) {
             $message = "You have reached your monthly link limit of {$limit}. Please upgrade your plan.";
 
             if ($request->expectsJson()) {

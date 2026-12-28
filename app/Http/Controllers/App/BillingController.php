@@ -100,6 +100,10 @@ class BillingController extends Controller
             return back()->with('error', 'No active subscription to cancel.');
         }
 
+        if ($subscription->plan?->isFree()) {
+            return back()->with('error', 'The Free plan has nothing to cancel.');
+        }
+
         $this->cancelSubscription->execute($subscription);
 
         return back()->with('success', 'Subscription cancelled. You have access until the end of the billing period.');

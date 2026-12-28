@@ -2,6 +2,7 @@
 
 namespace App\Actions\Teams;
 
+use App\Actions\Subscriptions\StartFreePlanAction;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\User;
@@ -9,6 +10,8 @@ use Illuminate\Support\Str;
 
 class CreateTeamAction
 {
+    public function __construct(private readonly StartFreePlanAction $startFreePlan) {}
+
     public function execute(User $owner, array $data): Team
     {
         $team = Team::create([
@@ -27,6 +30,9 @@ class CreateTeamAction
             'role'      => 'owner',
             'joined_at' => now(),
         ]);
+
+        // Without its own plan a team would have no link limit at all.
+        $this->startFreePlan->execute($team);
 
         // Assign team_owner role if not already set
         if (! $owner->hasRole('team_owner')) {

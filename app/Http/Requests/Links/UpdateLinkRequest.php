@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Links;
 
 use App\Models\Link;
+use App\Rules\NotReservedSlug;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,7 @@ class UpdateLinkRequest extends FormRequest
 
         return [
             'destination_url'           => ['sometimes', 'required', 'url', 'max:2048'],
-            'short_code'                => ['nullable', 'string', 'alpha_dash', 'min:3', 'max:64', Rule::unique('links', 'short_code')->ignore($linkId)],
+            'short_code'                => ['nullable', 'string', 'alpha_dash', 'min:3', 'max:64', Rule::unique('links', 'short_code')->ignore($linkId), new NotReservedSlug],
             'domain_id'                 => ['nullable', 'integer', 'exists:domains,id'],
             'title'                     => ['nullable', 'string', 'max:255'],
             'description'               => ['nullable', 'string', 'max:1000'],

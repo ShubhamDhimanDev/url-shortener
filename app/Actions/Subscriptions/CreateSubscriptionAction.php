@@ -28,8 +28,15 @@ class CreateSubscriptionAction
         // Cancel any existing active subscription first
         $existing = $entity->subscription;
         if ($existing && in_array($existing->status, ['active', 'trialing'])) {
-            $this->gateway->cancelSubscription($existing);
-            $existing->update(['status' => 'cancelled', 'cancelled_at' => now()]);
+            $ended = ['status' => 'cancelled', 'cancelled_at' => now()];
+
+            if ($existing->plan?->isFree()) {
+                // Leaving the Free plan is not a cancellation: skip the gateway and the email.
+                $existing->updateQuietly($ended);
+            } else {
+                $this->gateway->cancelSubscription($existing);
+                $existing->update($ended);
+            }
         }
 
         // Determine trial period

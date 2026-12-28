@@ -69,11 +69,11 @@ class DashboardController extends Controller
         }
 
         // ── Plan usage ────────────────────────────────────────────────────
-        $linksLimit     = $featureService->value('links_per_month');
+        $linksLimit     = $entity->monthlyLinkLimit();
         $linksUsed      = (clone $linksQuery)->whereBetween('created_at', [
             Carbon::now()->startOfMonth(), Carbon::now(),
         ])->count();
-        $linksRemaining = $featureService->remaining('links_per_month');
+        $linksRemaining = $linksLimit === null ? null : max(0, $linksLimit - $linksUsed);
 
         // ── Subscription / plan ───────────────────────────────────────────
         $subscription = $entity->subscription;
