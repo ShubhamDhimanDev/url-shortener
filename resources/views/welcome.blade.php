@@ -4,6 +4,7 @@
 @section('description', 'Shorten URLs for free, choose your own slug and see where the clicks come from. Paid plans add your own domain, QR codes, passwords and expiry dates.')
 
 @push('head')
+    <meta name="google-site-verification" content="{{ config('site.google_site_verification') }}" />
     <x-seo.app :plans="$plans" />
 @endpush
 

@@ -89,3 +89,7 @@ test('llms.txt shows the current plans', function () {
         ->assertSee('Free, ₹0 per month: 20 new links per month', false)
         ->assertSee('[Pricing](https://short.test/pricing)', false);
 });
+
+test('the home page carries the Google Search Console tag', function () {
+    $this->get('/')->assertSee('<meta name="google-site-verification" content="y3Zj_9NrQavGTwbN8xB4asu9MtIrTJ5WyVuScP3xfNU" />', false);
+});
