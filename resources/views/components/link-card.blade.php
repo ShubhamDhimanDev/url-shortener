@@ -6,7 +6,7 @@
 
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('app.links.show', $link->ulid) }}" class="max-w-full truncate text-sm font-semibold text-ink hover:text-accent">{{ $link->title ?: $link->short_code }}</a>
+                <a href="{{ route('app.links.show', $link->ulid) }}" class="max-w-full truncate py-0.5 text-sm font-semibold text-ink hover:text-accent">{{ $link->title ?: $link->short_code }}</a>
 
                 @if($link->isBlocked())
                     <x-app.badge tone="red" icon="block">Blocked</x-app.badge>
@@ -28,15 +28,15 @@
             </div>
 
             <div class="mt-1 flex items-center gap-1">
-                <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="truncate text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
+                <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="truncate py-1 text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
                 <x-app.copy-button :value="$link->short_url" />
             </div>
             <p class="truncate text-xs text-muted" title="{{ $link->destination_url }}">{{ $link->destination_url }}</p>
         </div>
     </div>
 
-    <div class="flex shrink-0 items-center justify-between gap-5 pl-15 sm:pl-0">
-        <div class="sm:text-right">
+    <div class="flex shrink-0 flex-col gap-3 pl-15 sm:flex-row sm:items-center sm:gap-5 sm:pl-0">
+        <div class="flex flex-wrap items-baseline gap-x-2 sm:block sm:text-right">
             <p class="text-sm font-semibold tabular-nums text-ink">{{ number_format($link->clicks_count) }} {{ Str::plural('click', $link->clicks_count) }}</p>
             <p class="text-xs text-muted">{{ $link->created_at->diffForHumans() }}</p>
         </div>

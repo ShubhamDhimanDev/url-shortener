@@ -33,7 +33,7 @@
                     </x-app.field>
                 @endif
                 <x-app.field label="Custom slug" name="short_code" hint="Leave blank to get one automatically. Letters, numbers, hyphens and underscores.">
-                    <input type="text" name="short_code" id="short_code" value="{{ old('short_code') }}" placeholder="my-slug" class="field">
+                    <input type="text" name="short_code" id="short_code" value="{{ old('short_code') }}" placeholder="my-slug" autocapitalize="none" autocorrect="off" spellcheck="false" class="field">
                 </x-app.field>
             </div>
         </x-app.card>
@@ -46,7 +46,7 @@
                 <input type="hidden" name="tag_ids" value="">
                 <div class="flex flex-wrap gap-2">
                     @foreach($tags as $tag)
-                        <label class="cursor-pointer">
+                        <label class="max-w-full cursor-pointer">
                             <input type="checkbox" name="tag_ids[]" value="{{ $tag->id }}" @checked(in_array($tag->id, old('tag_ids', []) ?: [])) class="peer sr-only">
                             <x-app.tag :tag="$tag" class="!px-4 !py-2 !text-sm ring-1 ring-white transition peer-checked:bg-white peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
                         </label>
@@ -86,7 +86,7 @@
             <div class="grid gap-4 px-5 pb-6 sm:px-6 md:grid-cols-2">
                 @foreach(['utm_source' => ['Source', 'google'], 'utm_medium' => ['Medium', 'email'], 'utm_campaign' => ['Campaign', 'spring-sale'], 'utm_term' => ['Term', 'running shoes'], 'utm_content' => ['Content', 'header-button']] as $field => [$label, $example])
                     <x-app.field :label="$label" :name="$field">
-                        <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field) }}" placeholder="{{ $example }}" class="field">
+                        <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field) }}" placeholder="{{ $example }}" autocapitalize="none" autocorrect="off" spellcheck="false" class="field">
                     </x-app.field>
                 @endforeach
             </div>

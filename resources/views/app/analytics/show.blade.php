@@ -13,11 +13,11 @@
 <div class="space-y-5">
     <section class="glass flex flex-wrap items-end justify-between gap-5 p-5 sm:p-6">
         <div class="min-w-0">
-            <a href="{{ route('app.links.show', $link->ulid) }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-accent">
+            <a href="{{ route('app.links.show', $link->ulid) }}" class="-mt-2 inline-flex items-center gap-1 py-2 text-sm text-muted hover:text-accent">
                 <x-ui.icon name="arrow_back" class="!text-[16px]" /> Link details
             </a>
-            <h2 class="mt-1 truncate h-card !text-lg">{{ $link->title ?: $link->short_code }}</h2>
-            <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="block truncate text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
+            <h2 class="line-clamp-2 break-words h-card !text-lg">{{ $link->title ?: $link->short_code }}</h2>
+            <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="block truncate py-1 text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
         </div>
 
         <form method="GET" action="{{ route('app.analytics.show', $link->ulid) }}" class="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto">

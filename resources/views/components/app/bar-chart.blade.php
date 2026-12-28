@@ -14,7 +14,23 @@
             <span class="translate-y-1/2">0</span>
         </div>
         <div class="min-w-0 flex-1">
-            <div class="relative flex {{ $height }} items-stretch gap-0.5 border-b border-line" aria-hidden="true">
+            {{-- Touch has no hover, so a tap or a sideways drag shows the count of the day under the finger. --}}
+            <div @class([
+                    'relative flex touch-pan-y items-stretch border-b border-line',
+                    $height,
+                    'gap-0.5'            => $data->count() <= 31,
+                    'gap-px sm:gap-0.5'  => $data->count() > 31 && $data->count() <= 92,
+                 ]) aria-hidden="true"
+                 x-data="{
+                    day: null,
+                    pick(event) {
+                        if (event.pointerType === 'mouse') return;
+                        const box = $root.getBoundingClientRect();
+                        const day = Math.floor((event.clientX - box.left) / box.width * {{ $data->count() }});
+                        this.day  = Math.min(Math.max(day, 0), {{ $data->count() - 1 }});
+                    },
+                 }"
+                 x-on:pointerdown="pick($event)" x-on:pointermove="pick($event)" x-on:click.outside="day = null">
                 <span class="pointer-events-none absolute inset-x-0 top-0 border-t border-line"></span>
                 @foreach($data as $date => $count)
                     <div class="group relative flex min-w-0 flex-1 items-end justify-center">
@@ -25,7 +41,7 @@
                             'pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-xs text-white group-hover:block',
                             'left-0' => $loop->index < $loop->count / 4,
                             'right-0' => $loop->index >= $loop->count * 3 / 4,
-                        ])>{{ $fmt($date) }}: <strong>{{ number_format($count) }}</strong></span>
+                        ]) x-bind:class="{ 'block!': day === {{ $loop->index }} }">{{ $fmt($date) }}: <strong>{{ number_format($count) }}</strong></span>
                     </div>
                 @endforeach
             </div>

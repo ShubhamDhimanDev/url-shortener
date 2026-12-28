@@ -15,7 +15,7 @@
         <x-app.favicon :url="$link->destination_url" class="!size-14" />
         <div class="min-w-0 flex-1 basis-64">
             <div class="flex flex-wrap items-center gap-2">
-                <h2 class="h-card !text-lg">{{ $link->title ?: $link->short_code }}</h2>
+                <h2 class="h-card wrap-anywhere !text-lg">{{ $link->title ?: $link->short_code }}</h2>
                 @if($link->isBlocked())
                     <x-app.badge tone="red" icon="block">Blocked</x-app.badge>
                 @elseif($link->is_expired)
@@ -27,7 +27,7 @@
                 @endif
             </div>
             <div class="mt-1 flex items-center gap-1">
-                <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="truncate text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
+                <a href="{{ $link->short_url }}" target="_blank" rel="noopener" class="truncate py-1 text-sm font-medium text-accent hover:underline">{{ $link->short_url }}</a>
                 <x-app.copy-button :value="$link->short_url" />
             </div>
             <p class="truncate text-sm text-muted" title="{{ $link->destination_url }}">Goes to {{ $link->destination_url }}</p>
@@ -81,7 +81,7 @@
                         <x-app.button variant="secondary" icon="palette" :href="route('app.qrcodes.show', $link->ulid)">Customise</x-app.button>
                     </div>
                 @else
-                    <p class="flex-1 text-sm text-muted">Make a QR code that opens this link.</p>
+                    <p class="flex-1 basis-48 text-sm text-muted">Make a QR code that opens this link.</p>
                     <x-app.button :href="route('app.qrcodes.show', $link->ulid)" arrow>Create QR code</x-app.button>
                 @endif
             </div>

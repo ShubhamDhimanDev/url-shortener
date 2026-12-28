@@ -15,7 +15,7 @@
 
         <x-ui.field name="password" type="password" label="Password" required autocomplete="current-password">
             <x-slot:action>
-                <a href="{{ route('password.request') }}" class="link text-sm">Forgot password?</a>
+                <a href="{{ route('password.request') }}" class="link -my-2 py-2 text-sm">Forgot password?</a>
             </x-slot:action>
         </x-ui.field>
 

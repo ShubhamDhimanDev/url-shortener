@@ -65,7 +65,7 @@
                         <tr>
                             <th class="pb-2 pr-4 font-medium">Date</th>
                             <th class="hidden pb-2 pr-4 font-medium sm:table-cell">Invoice</th>
-                            <th class="pb-2 pr-4 font-medium">Total</th>
+                            <th class="hidden pb-2 pr-4 font-medium sm:table-cell">Total</th>
                             <th class="pb-2 pr-4 font-medium">Status</th>
                             <th class="pb-2"><span class="sr-only">Download</span></th>
                         </tr>
@@ -73,9 +73,12 @@
                     <tbody class="divide-y divide-line text-body">
                         @foreach($invoices as $invoice)
                             <tr>
-                                <td class="whitespace-nowrap py-3 pr-4">{{ $invoice->created_at->format('M j, Y') }}</td>
+                                <td class="whitespace-nowrap py-3 pr-4">
+                                    {{ $invoice->created_at->format('M j, Y') }}
+                                    <span class="block font-semibold tabular-nums text-ink sm:hidden">{{ $invoice->currency }} {{ number_format((float) $invoice->total, 2) }}</span>
+                                </td>
                                 <td class="hidden py-3 pr-4 font-mono text-xs sm:table-cell">{{ $invoice->gateway_invoice_id ?? $invoice->ulid }}</td>
-                                <td class="whitespace-nowrap py-3 pr-4 font-semibold tabular-nums text-ink">{{ $invoice->currency }} {{ number_format((float) $invoice->total, 2) }}</td>
+                                <td class="hidden whitespace-nowrap py-3 pr-4 font-semibold tabular-nums text-ink sm:table-cell">{{ $invoice->currency }} {{ number_format((float) $invoice->total, 2) }}</td>
                                 <td class="py-3 pr-4"><x-app.badge class="capitalize" :tone="match($invoice->status) { 'paid' => 'green', 'open' => 'amber', 'uncollectible' => 'red', default => 'neutral' }">{{ $invoice->status }}</x-app.badge></td>
                                 <td class="py-2 text-right">@if($canDownloadInvoices)<x-app.icon-button icon="download" label="Download PDF" :href="route('app.billing.invoices.download', $invoice->ulid)" />@endif</td>
                             </tr>

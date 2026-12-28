@@ -15,8 +15,8 @@
 
 <header class="sticky top-3 z-40 pt-3" x-data="{ open: false }" @keydown.escape.window="open = false">
     <div class="shell relative">
-        <div class="glass-float flex items-center justify-between gap-4 rounded-panel p-2.5 sm:px-4">
-            <a href="{{ route('home') }}" class="rounded-xl"><x-ui.logo tagline="Short links and QR codes" /></a>
+        <div class="glass-float flex items-center justify-between gap-2 rounded-panel sm:gap-4 p-2.5 sm:px-4">
+            <a href="{{ route('home') }}" class="min-w-0 rounded-xl"><x-ui.logo tagline="Short links and QR codes" class="min-w-0" /></a>
 
             <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
                 @foreach ($links as [$label, $url, $name])
@@ -24,9 +24,9 @@
                 @endforeach
             </nav>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex shrink-0 items-center gap-1.5">
                 @auth
-                    <a href="{{ route('app.dashboard') }}" class="btn btn-light btn-sm">Dashboard <x-ui.icon name="arrow_outward" /></a>
+                    <a href="{{ route('app.dashboard') }}" class="btn btn-light btn-sm max-sm:px-3.5">Dashboard <x-ui.icon name="arrow_outward" class="max-sm:hidden!" /></a>
                 @else
                     <a href="{{ route('login') }}" class="nav-link hidden sm:block">Sign in</a>
                     <a href="{{ route('register') }}" class="btn btn-light btn-sm hidden sm:inline-flex">Sign up <x-ui.icon name="arrow_outward" /></a>
@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <nav id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms class="glass-float absolute inset-x-4 mt-2 grid gap-1 bg-[#f4f4fb]! p-3 md:inset-x-6 lg:hidden" aria-label="Main, mobile">
+        <nav id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms class="glass-float absolute inset-x-4 mt-2 grid max-h-[calc(100dvh-7.5rem)] gap-1 overflow-y-auto bg-[#f4f4fb]! p-3 md:inset-x-6 lg:hidden" aria-label="Main, mobile">
             @foreach ($links as [$label, $url, $name])
                 <a href="{{ $url }}" class="nav-link py-3" @click="open = false">{{ $label }}</a>
             @endforeach

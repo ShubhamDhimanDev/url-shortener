@@ -33,7 +33,7 @@
         <div class="flex flex-wrap justify-between gap-x-16 gap-y-10">
             <a href="{{ route('home') }}" class="self-start rounded-xl"><x-ui.logo tagline="Short links, QR codes and click analytics" /></a>
 
-            <div class="flex flex-wrap gap-x-14 gap-y-8">
+            <div class="grid w-full grid-cols-2 gap-x-6 gap-y-8 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-14">
                 @foreach ($columns as $heading => $links)
                     <div>
                         <h2 class="text-sm font-semibold">{{ $heading }}</h2>
@@ -41,7 +41,7 @@
                             @foreach ($links as $link)
                                 @php [$label, $name, $anchor, $parameters] = $link + [3 => []]; @endphp
                                 <li>
-                                    <a class="inline-block py-1.5 hover:text-accent" href="{{ Route::has($name) ? route($name, $parameters) : route('home') . $anchor }}">{{ $label }}</a>
+                                    <a class="inline-block min-w-11 py-1.5 pointer-coarse:py-2.5 hover:text-accent" href="{{ Route::has($name) ? route($name, $parameters) : route('home') . $anchor }}">{{ $label }}</a>
                                 </li>
                             @endforeach
                         </ul>

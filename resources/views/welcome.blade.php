@@ -183,10 +183,10 @@
             </figure>
 
             <figure class="glass overflow-hidden">
-                <div class="grid h-56 content-end bg-linear-to-br from-[#e2e9ff] to-[#b9c8fb] px-6 pt-6" aria-hidden="true">
-                    <div class="rounded-t-xl bg-white/85 px-4 pt-2 shadow-float">
+                <div class="grid h-56 content-end bg-linear-to-br from-[#e2e9ff] to-[#b9c8fb] px-4 pt-6 sm:px-6" aria-hidden="true">
+                    <div class="rounded-t-xl bg-white/85 px-3 pt-2 sm:px-4 shadow-float">
                         @foreach ([['spring', '248', 'badge-success', 'Active'], ['menu', '131', 'badge-success', 'Active'], ['webinar', '86', '', 'Expired']] as [$slug, $clicks, $tone, $status])
-                            <div class="flex items-center gap-3 border-b border-line/60 py-3 text-sm last:border-0">
+                            <div class="flex items-center gap-2 border-b border-line/60 py-3 sm:gap-3 text-sm last:border-0">
                                 <x-ui.icon name="link" class="text-lg! text-accent" />
                                 <span class="font-medium text-ink">/{{ $slug }}</span>
                                 <span class="ml-auto tabular-nums">{{ $clicks }}</span>
