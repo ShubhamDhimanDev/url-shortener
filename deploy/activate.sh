@@ -63,4 +63,7 @@ fi
 # Workers finish their current job, then exit. Supervisor starts new ones from this release.
 php "$current/artisan" queue:restart
 
+# The scheduler updates this list every day. Without it links still work, so a failure is only reported.
+php "$current/artisan" links:update-threat-list || echo "::warning::The list of dangerous websites could not be updated."
+
 echo "Live: $current"

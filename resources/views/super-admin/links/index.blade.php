@@ -87,16 +87,34 @@
         @endif
     </div>
 
-    {{-- Blocked websites --}}
-    <form method="POST" action="{{ route('super-admin.links.blocklist') }}" class="glass-card rounded-xl p-5 space-y-3">
+    {{-- Websites --}}
+    <form method="POST" action="{{ route('super-admin.links.websites') }}" class="glass-card rounded-xl p-5 space-y-5">
         @csrf
         @method('PUT')
         <div>
-            <label for="blocklist" class="text-sm font-semibold">Blocked websites</label>
-            <p class="text-xs text-slate-400 mt-1">One website per line, such as bad.example. Every link to it or its subdomains stops opening at once, and nobody can make new ones.</p>
+            <h3 class="text-sm font-semibold">Dangerous websites</h3>
+            <p class="text-xs text-slate-400 mt-1">
+                Links to websites on <a href="https://github.com/hagezi/dns-blocklists#tif" target="_blank" rel="noopener" class="text-primary hover:underline">HaGeZi's threat list</a> do not open, and nobody can make new ones.
+                @if (! $threatListDate)
+                    <span class="text-amber-400">The list has not been downloaded yet.</span>
+                @elseif ($threatListDate->lt(now()->subDays(3)))
+                    <span class="text-amber-400">Last updated {{ $threatListDate->diffForHumans() }}. It should update every day, so check that the scheduler's cron job runs.</span>
+                @else
+                    Last updated {{ $threatListDate->diffForHumans() }}.
+                @endif
+            </p>
         </div>
-        <textarea name="blocklist" id="blocklist" rows="6"
-                  class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-primary">{{ old('blocklist', implode("\n", $blocklist)) }}</textarea>
+        @foreach ([
+            'blocklist' => ['Also block', 'One website per line, such as bad.example. Its subdomains are blocked too, and it works at once.', $blocklist],
+            'allowlist' => ['Always allow', 'Websites that are blocked by mistake. This wins over the threat list and over "Also block".', $allowlist],
+        ] as $name => [$label, $help, $websites])
+            <div>
+                <label for="{{ $name }}" class="text-sm font-semibold">{{ $label }}</label>
+                <p class="text-xs text-slate-400 mt-1 mb-2">{{ $help }}</p>
+                <textarea name="{{ $name }}" id="{{ $name }}" rows="5"
+                          class="w-full bg-black/30 border border-border-dark rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-primary">{{ old($name, implode("\n", $websites)) }}</textarea>
+            </div>
+        @endforeach
         <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm rounded-lg">Save</button>
     </form>
 </div>

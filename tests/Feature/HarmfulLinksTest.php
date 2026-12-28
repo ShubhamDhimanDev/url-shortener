@@ -55,9 +55,9 @@ test('an admin can block a link everywhere and unblock it', function () {
 
 test('the blocklist stops existing links and refuses new and edited ones', function () {
     $this->actingAs($this->admin)
-        ->put('/super-admin/links/blocklist', ['blocklist' => "https://www.Bad.example/page\n\n*.worse.example"])
+        ->put('/super-admin/links/websites', ['blocklist' => "https://www.Bad.example/page\n\n*.worse.example"])
         ->assertSessionHas('success');
-    expect(app(SpamDetectionService::class)->blocklist())->toBe(['bad.example', 'worse.example']);
+    expect(app(SpamDetectionService::class)->websites('blocklist'))->toBe(['bad.example', 'worse.example']);
 
     ($this->assertBlocked)();
 
