@@ -1,7 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Short links, QR codes and click analytics')
-@section('description', 'Shorten links, choose your own slug, see where clicks come from, and share links from your own domain or with your team.')
+@section('title', 'URL shortener with click analytics')
+@section('description', 'Shorten URLs for free, choose your own slug and see where the clicks come from. Paid plans add your own domain, QR codes, passwords and expiry dates.')
+
+@push('head')
+    <x-seo.app :plans="$plans" />
+@endpush
 
 @php
     $host = parse_url(config('app.url'), PHP_URL_HOST);
@@ -29,13 +33,19 @@
         ['insights', 'See the clicks', 'Share it, then open the link’s analytics page.'],
     ];
 
+    $freePlan = $plans->firstWhere('is_free', true);
+
     $faqs = [
-        ['Is there a free plan?', 'Yes. You can create an account and shorten links without giving a card.'],
-        ['Can I use my own domain?', 'Yes. Add the domain, create the DNS records we show you, and verify it. We then request an SSL certificate from Let’s Encrypt.'],
-        ['What do you record when someone clicks?', 'The time, IP address, approximate location, device, browser, operating system and referring page.', ['The privacy policy has the details', route('privacy')]],
-        ['Are bots counted?', 'Clicks from bots we recognise are left out of your numbers. No bot filter catches everything.'],
-        ['How do teams work?', 'Create a team, add people who already have an account, and switch to the team to work on its links together.'],
-        ['Is there an API?', 'Not at the moment.'],
+        ['q' => 'What is a URL shortener?', 'a' => 'A URL shortener turns a long web address into a short link that redirects to it. A short link is easier to share, print and read out, and the shortener can count how often it is opened.'],
+        ['q' => 'Is there a free plan?', 'a' => $freePlan
+            ? 'Yes. The ' . $freePlan['name'] . ' plan includes ' . lcfirst($freePlan['features'][0]) . ', your own slugs and click analytics. You do not need a card.'
+            : 'Yes. You can create an account and shorten links without giving a card.'],
+        ['q' => 'Can I use my own domain?', 'a' => 'Yes, custom domains come with the paid plans. Add the domain, create the DNS records we show you, and verify it. We then request an SSL certificate from Let’s Encrypt.', 'link' => ['See how to connect a domain', route('help') . '#domains']],
+        ['q' => 'Can I change where a short link leads?', 'a' => 'Yes. Edit the link and enter a new destination. The short link itself stays the same, so printed links and QR codes keep working.'],
+        ['q' => 'What do you record when someone clicks?', 'a' => 'The time, IP address, approximate location, device, browser, operating system and referring page.', 'link' => ['The privacy policy has the details', route('privacy')]],
+        ['q' => 'Are bots counted?', 'a' => 'Clicks from bots we recognise are left out of your numbers. No bot filter catches everything.'],
+        ['q' => 'How do teams work?', 'a' => 'Create a team, add people who already have an account, and switch to the team to work on its links together.'],
+        ['q' => 'Is there an API?', 'a' => 'Not at the moment.'],
     ];
 @endphp
 
@@ -45,7 +55,7 @@
     {{-- ── Hero ── --}}
     <section class="panel grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:py-6">
         <div>
-            <p class="eyebrow">Link shortener</p>
+            <p class="eyebrow">URL shortener</p>
             <h1 class="h-display mt-3">Short links <span class="text-gradient block pb-1">you can measure.</span></h1>
             <p class="mt-4 max-w-[30rem] text-lg leading-relaxed">Turn long URLs into short ones, see where the clicks come from, and share them from your own domain, on your own or with a team.</p>
 
@@ -259,17 +269,7 @@
                 <a href="{{ route('help') }}" class="btn btn-light mt-6">Read the help page <x-ui.icon name="arrow_outward" /></a>
             @endif
         </div>
-        <div class="grid gap-3">
-            @foreach ($faqs as $faq)
-                <details class="glass group" name="faq">
-                    <summary class="flex list-none items-center justify-between gap-4 rounded-card px-5 py-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                        {{ $faq[0] }}
-                        <x-ui.icon name="add" class="text-xl! transition-transform group-open:rotate-45" />
-                    </summary>
-                    <p class="max-w-[60ch] px-5 pb-5 leading-relaxed">{{ $faq[1] }} @isset($faq[2])<a href="{{ $faq[2][1] }}" class="link">{{ $faq[2][0] }}</a>.@endisset</p>
-                </details>
-            @endforeach
-        </div>
+        <x-public.faq :items="$faqs" />
     </section>
 
     {{-- ── Closing ── --}}

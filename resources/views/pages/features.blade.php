@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Features')
-@section('description', 'Click analytics, custom slugs, your own domain, QR codes, team workspaces, link passwords and expiry dates.')
+@section('title', 'Link shortener features: analytics, custom domains, QR codes')
+@section('description', 'Custom slugs, click analytics with bot filtering, your own domain, QR codes, link passwords, expiry dates, UTM tags and team workspaces.')
 
 @php
     $groups = [
@@ -70,7 +70,7 @@
         </div>
         <div class="glass p-6">
             <h3 class="h-card">Some features depend on your plan</h3>
-            <p class="mt-2 text-sm leading-relaxed">QR codes, link passwords, Meta Pixel and Google tag are part of the paid plans.</p>
+            <p class="mt-2 text-sm leading-relaxed">Custom domains, QR codes, link passwords, expiry dates, Meta Pixel and Google tag are part of the paid plans.</p>
             <a href="{{ route('pricing') }}" class="link mt-4 inline-block text-sm">See what each plan includes</a>
         </div>
     </section>

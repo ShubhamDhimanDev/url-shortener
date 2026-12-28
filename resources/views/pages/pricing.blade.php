@@ -1,7 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Pricing')
-@section('description', 'Compare the ' . config('app.name') . ' plans: monthly prices, link limits and what each plan includes.')
+@section('title', 'Pricing: free and paid plans')
+@section('description', 'Compare the ' . config('app.name') . ' plans: monthly prices, link limits, custom domains and what each plan includes. The free plan needs no card.')
+
+@push('head')
+    <x-seo.app :plans="$plans" />
+@endpush
 
 @section('content')
 <div class="shell">
