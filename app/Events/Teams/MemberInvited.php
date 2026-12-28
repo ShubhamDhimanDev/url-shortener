@@ -14,5 +14,6 @@ class MemberInvited
         public readonly Team   $team,
         public readonly string $email,
         public readonly string $role,
+        public readonly string $acceptUrl,
     ) {}
 }

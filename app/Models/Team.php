@@ -42,6 +42,11 @@ class Team extends Model
         return $this->hasMany(TeamMember::class);
     }
 
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(TeamInvitation::class);
+    }
+
     public function users(): HasManyThrough
     {
         return $this->hasManyThrough(User::class, TeamMember::class, 'team_id', 'id', 'id', 'user_id');

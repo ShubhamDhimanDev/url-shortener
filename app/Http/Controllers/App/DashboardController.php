@@ -27,7 +27,7 @@ class DashboardController extends Controller
             ->when(! $team, fn ($q) => $q->where('user_id', $user->id)->whereNull('team_id'));
 
         $totalLinks  = (clone $linksQuery)->count();
-        $activeLinks = (clone $linksQuery)->where('is_active', true)->count();
+        $activeLinks = (clone $linksQuery)->active()->notExpired()->count();
 
         // ── Click stats ───────────────────────────────────────────────────
         $linkIds = (clone $linksQuery)->pluck('id');

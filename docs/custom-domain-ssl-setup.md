@@ -155,7 +155,6 @@ This single cron entry runs all scheduled commands:
 
 | Command                          | Schedule     | Purpose                                    |
 |----------------------------------|--------------|--------------------------------------------|
-| `links:expire`                   | Every hour   | Soft-delete expired links                  |
 | `subscriptions:trial-reminders`  | Daily 09:00  | Notify users 3 days before trial ends      |
 | `subscriptions:sync`             | Daily 02:00  | Sync subscription statuses with gateway    |
 | `domains:renew-ssl`              | Weekly 03:00 | Re-provision SSL certs expiring in 30 days |

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LinkDestination;
 use App\Jobs\RecordLinkClickJob;
 use App\Models\Domain;
 use App\Models\Link;
@@ -189,88 +190,18 @@ class RedirectController extends Controller
 
     private function buildRedirectResponse(Link $link): \Symfony\Component\HttpFoundation\Response
     {
-        $destination = $this->appendUtmParams($link);
+        $destination = LinkDestination::url($link);
 
         // If the link has meta pixel or Google tag enabled (and plan supports it),
         // we render a tiny HTML interstitial that fires the trackers before
         // performing a JS redirect — a plain redirect would leave before they load.
         if ($link->meta_pixel_id || $link->google_tag_id) {
-            return response($this->buildTrackingHtml($link, $destination), 200)
-                ->header('Content-Type', 'text/html');
+            return response()->view('redirect.tracking', ['link' => $link, 'destination' => $destination]);
         }
 
         // Temporary (302) and not permanent: browsers remember a 301, so repeat clicks would
         // skip us, go uncounted, and miss later changes to the link.
         return redirect()->away($destination, 302);
-    }
-
-    private function appendUtmParams(Link $link): string
-    {
-        $url = $link->destination_url;
-
-        $utms = array_filter([
-            'utm_source'   => $link->utm_source,
-            'utm_medium'   => $link->utm_medium,
-            'utm_campaign' => $link->utm_campaign,
-            'utm_term'     => $link->utm_term,
-            'utm_content'  => $link->utm_content,
-        ]);
-
-        if (empty($utms)) {
-            return $url;
-        }
-
-        $separator = str_contains($url, '?') ? '&' : '?';
-
-        return $url . $separator . http_build_query($utms);
-    }
-
-    private function buildTrackingHtml(Link $link, string $destination): string
-    {
-        $metaScript   = '';
-        $googleScript = '';
-        $dest         = htmlspecialchars($destination, ENT_QUOTES, 'UTF-8');
-
-        if ($link->meta_pixel_id) {
-            $pixelId    = htmlspecialchars($link->meta_pixel_id, ENT_QUOTES, 'UTF-8');
-            $metaScript = <<<HTML
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '{$pixelId}');fbq('track', 'PageView');
-</script>
-HTML;
-        }
-
-        if ($link->google_tag_id) {
-            $tagId        = htmlspecialchars($link->google_tag_id, ENT_QUOTES, 'UTF-8');
-            $googleScript = <<<HTML
-<script async src="https://www.googletagmanager.com/gtag/js?id={$tagId}"></script>
-<script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('js',new Date());gtag('config','{$tagId}');
-</script>
-HTML;
-        }
-
-        return <<<HTML
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta http-equiv="refresh" content="0;url={$dest}">
-{$metaScript}
-{$googleScript}
-</head>
-<body>
-<script>window.location.replace("{$dest}");</script>
-<p>Redirecting… <a href="{$dest}">Click here</a> if not redirected automatically.</p>
-</body>
-</html>
-HTML;
     }
 
     private function renderPasswordForm(Link $link): Response
@@ -282,16 +213,12 @@ HTML;
     {
         $honeypotHeaderName = config('bots.honeypot_header', 'X-Shortener-Bot');
 
-        $utmParams = $request->only([
-            'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
-        ]);
-
         RecordLinkClickJob::dispatch(
             link:           $link,
             ipAddress:      $request->ip(),
             userAgent:      $request->userAgent() ?? '',
             referrerUrl:    $request->headers->get('referer'),
-            utmParams:      $utmParams,
+            utmParams:      LinkDestination::clickUtmParams($link, $request->query()),
             honeypotHeader: $request->headers->get($honeypotHeaderName),
         );
     }

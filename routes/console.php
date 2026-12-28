@@ -18,9 +18,6 @@ Artisan::command('inspire', function () {
 |
 */
 
-// Soft-delete expired links every hour and fire LinkExpired events.
-Schedule::command('links:expire')->hourly()->withoutOverlapping();
-
 // Notify users whose trial ends within 3 days — runs once a day at 09:00.
 Schedule::command('subscriptions:trial-reminders')->dailyAt('09:00')->withoutOverlapping();
 

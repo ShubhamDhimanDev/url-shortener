@@ -33,6 +33,32 @@
         </form>
     </x-app.card>
 
+    @if($invitations->isNotEmpty())
+        <x-app.card title="Waiting for an answer">
+            <div class="divide-y divide-line">
+                @foreach($invitations as $invitation)
+                    <div class="flex items-center gap-3 py-3.5">
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium text-ink">{{ $invitation->email }}</p>
+                            <p class="text-xs text-muted">
+                                @if($invitation->expires_at->isPast())
+                                    Expired. Invite them again to send a new link.
+                                @else
+                                    Link expires {{ $invitation->expires_at->diffForHumans(['parts' => 2]) }}
+                                @endif
+                            </p>
+                        </div>
+                        <x-app.badge class="capitalize" :tone="$invitation->role === 'admin' ? 'blue' : 'neutral'">{{ $invitation->role }}</x-app.badge>
+                        <form method="POST" action="{{ route('app.teams.invitations.cancel', [$team->ulid, $invitation->id]) }}">
+                            @csrf @method('DELETE')
+                            <x-app.icon-button type="submit" icon="close" :label="'Cancel the invitation for ' . $invitation->email" danger />
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </x-app.card>
+    @endif
+
     <x-app.card title="Members">
         <div class="divide-y divide-line">
             @foreach($members as $member)

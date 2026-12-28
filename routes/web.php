@@ -14,6 +14,7 @@ use App\Http\Controllers\App\ProfileController;
 use App\Http\Controllers\App\QrCodeController;
 use App\Http\Controllers\App\TeamController as AppTeamController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SeoController;
@@ -110,6 +111,21 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Team Invitations
+|--------------------------------------------------------------------------
+|
+| Where the link in an invitation email leads. Open to guests, because the
+| invited person may still need an account.
+|
+*/
+Route::get('/invitations/{token}',  [InvitationController::class, 'show'])->name('invitations.show');
+Route::post('/invitations/{token}', [InvitationController::class, 'accept'])->middleware('auth')->name('invitations.accept');
+
+// The address in older emails. It never worked and carries no proof, so it asks for a new invitation.
+Route::get('/app/teams/{ulid}/invitations/accept', [InvitationController::class, 'unavailable']);
+
+/*
+|--------------------------------------------------------------------------
 | Payment Webhooks
 |--------------------------------------------------------------------------
 |
@@ -180,6 +196,7 @@ Route::prefix('app')
             Route::get('/{ulid}/settings',           [AppTeamController::class, 'settings'])->name('settings');
             Route::put('/{ulid}',                    [AppTeamController::class, 'update'])->name('update');
             Route::post('/{ulid}/invite',            [AppTeamController::class, 'invite'])->name('invite');
+            Route::delete('/{ulid}/invitations/{id}', [AppTeamController::class, 'cancelInvitation'])->name('invitations.cancel');
             Route::delete('/{ulid}/members/{id}',   [AppTeamController::class, 'removeMember'])->name('members.remove');
             Route::delete('/{ulid}/leave',           [AppTeamController::class, 'leave'])->name('leave');
             Route::post('/switch-context',           [AppTeamController::class, 'switchContext'])->name('switch-context');
