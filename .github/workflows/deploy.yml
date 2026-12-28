@@ -18,7 +18,6 @@ env:
   SSH_USER: ${{ vars.VPS_USER || 'powerhouse' }}
   SSH_HOST: ${{ vars.VPS_HOST || 'url.insanedev.in' }}
   SSH_PORT: ${{ vars.VPS_PORT || '22' }}
-  PHP_VERSION: ${{ vars.PHP_VERSION || '8.3' }}
 
 jobs:
   deploy:
@@ -39,9 +38,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # The key is removed again so that it is not on disk while packages install and build.
+      - name: Read the PHP version from the VPS
+        id: php
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          deploy/setup-ssh.sh
+          version=$(ssh vps "php -r 'echo PHP_MAJOR_VERSION, chr(46), PHP_MINOR_VERSION;'")
+          rm ~/.ssh/deploy_key
+          echo "The VPS runs PHP $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ env.PHP_VERSION }}
+          php-version: ${{ steps.php.outputs.version }}
           extensions: gd, intl, mbstring, pdo_mysql, pdo_sqlite, zip
           coverage: none
 
@@ -73,19 +85,7 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d ~/.ssh
-          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts)
-          cat > ~/.ssh/config <<EOF
-          Host vps
-            HostName $SSH_HOST
-            User $SSH_USER
-            Port $SSH_PORT
-            IdentityFile ~/.ssh/deploy_key
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-            ServerAliveInterval 30
-          EOF
+        run: deploy/setup-ssh.sh
 
       - name: Upload the release
         run: |
@@ -99,7 +99,7 @@ jobs:
               tar -xzf - -C incoming"
 
       - name: Activate the release
-        run: ssh vps "bash ~/web/$DOMAIN/private/incoming/deploy/activate.sh $DOMAIN $PHP_VERSION"
+        run: ssh vps "bash ~/web/$DOMAIN/private/incoming/deploy/activate.sh $DOMAIN"
 
       - name: Check that the new release is live
         run: |

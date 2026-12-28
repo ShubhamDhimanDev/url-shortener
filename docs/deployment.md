@@ -42,7 +42,8 @@ These optional repository **variables** override the defaults:
 | `VPS_USER` | `powerhouse` |
 | `VPS_HOST` | `url.insanedev.in` |
 | `VPS_PORT` | `22` |
-| `PHP_VERSION` | `8.3` (run `ls /etc/php` to see what is installed) |
+
+The PHP version is not a setting. Each deploy uses the version that `php` runs on the VPS, which must be 8.2 or newer (check with `php -v`).
 
 ### 2. Put the production settings in place
 
@@ -68,7 +69,7 @@ Check the last output: `APP_ENV` should be `production`, `APP_DEBUG` should be `
 
 **On a new server,** create a database with `v-add-database powerhouse url url '<a strong password>'` (HestiaCP adds the `powerhouse_` prefix to both names). Then create `private/shared/.env` from `.env.example`, owned by `powerhouse`, with the production values and an `APP_KEY` from `echo "base64:$(openssl rand -base64 32)"`.
 
-A later change to `.env` takes effect on the next deploy, or after `php8.3 artisan optimize` in `public_html/current`.
+A later change to `.env` takes effect on the next deploy, or after `php artisan optimize` in `public_html/current`.
 
 ### 3. Deploy, then point the domain at the new folder
 
@@ -86,15 +87,15 @@ Emails and click analytics are queued, so they need the second job. If jobs or w
 
 ```bash
 app=/home/powerhouse/web/url.insanedev.in/public_html/current
-v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php8.3 artisan schedule:run >/dev/null 2>&1"
-v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php8.3 artisan queue:work --stop-when-empty --max-time=55 --queue=default,webhooks,notifications,analytics >/dev/null 2>&1"
+v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php artisan schedule:run >/dev/null 2>&1"
+v-add-cron-job powerhouse '*' '*' '*' '*' '*' "cd $app && php artisan queue:work --stop-when-empty --max-time=55 --queue=default,webhooks,notifications,analytics >/dev/null 2>&1"
 ```
 
 ### 5. New databases only: roles, plans and the admin
 
 ```bash
 cd /home/powerhouse/web/url.insanedev.in/public_html/current
-sudo -u powerhouse php8.3 artisan db:seed --force
+sudo -u powerhouse php artisan db:seed --force
 ```
 
 This creates the super admin `admin@platform.test` with the password `password`, which is visible in this repository. Change both right away, also if an existing database was seeded this way.
@@ -107,7 +108,7 @@ Run as `powerhouse`. This does not undo database migrations.
 cd ~/web/url.insanedev.in
 mv public_html/current private/broken
 mv private/previous public_html/current
-php8.3 public_html/current/artisan optimize
+php public_html/current/artisan optimize
 ```
 
 Delete `private/broken` afterwards. The next push to `main` deploys again, so fix or revert the change there too.

@@ -12,12 +12,11 @@
 # OPcache would keep serving the old target of a symlink until PHP-FPM reloads,
 # and reloading it needs root.
 #
-# Usage: activate.sh <domain> <php-version>
+# Usage: activate.sh <domain>
 
 set -euo pipefail
 
 domain=$1
-php=php$2
 private=$HOME/web/$domain/private
 shared=$private/shared
 incoming=$private/incoming
@@ -29,7 +28,6 @@ fail() {
     exit 1
 }
 
-command -v "$php" > /dev/null || fail "$php is not installed. Set the PHP_VERSION repository variable to one of: $(compgen -c php | grep -E '^php[0-9]+\.[0-9]+$' | sort -u | xargs)"
 [ -f "$shared/.env" ] || fail "$shared/.env does not exist. See docs/deployment.md."
 grep -Eq '^APP_KEY=.+' "$shared/.env" || fail "APP_KEY is empty in $shared/.env. See docs/deployment.md."
 
@@ -45,7 +43,7 @@ ln -s "$shared/storage" "$incoming/storage"
 ln -s ../storage/app/public "$incoming/public/storage"
 
 # The old release is still live here, so a failed migration leaves it running.
-"$php" "$incoming/artisan" migrate --force
+php "$incoming/artisan" migrate --force
 
 rm -rf "$previous"
 if [ -e "$current" ]; then
@@ -54,7 +52,7 @@ fi
 mv "$incoming" "$current"
 
 # These caches contain absolute paths, so they are built at the final location.
-if ! "$php" "$current/artisan" optimize; then
+if ! php "$current/artisan" optimize; then
     mv "$current" "$incoming"
     if [ -e "$previous" ]; then
         mv "$previous" "$current"
@@ -63,6 +61,6 @@ if ! "$php" "$current/artisan" optimize; then
 fi
 
 # Workers finish their current job, then exit. Cron starts new ones.
-"$php" "$current/artisan" queue:restart
+php "$current/artisan" queue:restart
 
 echo "Live: $current"
