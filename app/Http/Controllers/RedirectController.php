@@ -3,16 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\RecordLinkClickJob;
+use App\Models\Domain;
 use App\Models\Link;
 use App\Services\Analytics\BotDetectionService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class RedirectController extends Controller
 {
     private const CACHE_TTL = 300; // 5 minutes
+
+    /** Wrong passwords one visitor may enter for one link before they have to wait. */
+    private const PASSWORD_ATTEMPTS     = 5;
+    private const PASSWORD_WAIT_SECONDS = 900;
 
     public function __construct(private readonly BotDetectionService $bots) {}
 
@@ -22,11 +29,10 @@ class RedirectController extends Controller
 
     public function redirect(Request $request, string $shortCode): \Symfony\Component\HttpFoundation\Response
     {
-        $link = $this->findLink($shortCode);
+        $link = $this->findLink($request, $shortCode);
 
-        // 404 — link not found or soft-deleted
-        if (! $link) {
-            abort(404);
+        if ($link->isBlocked()) {
+            return $this->blockedPage();
         }
 
         // 410 Gone — link deactivated
@@ -65,11 +71,11 @@ class RedirectController extends Controller
     // Public page about a link  GET /{shortCode}/info
     // ─────────────────────────────────────────────────────────────────────────
 
-    public function info(string $shortCode): \Illuminate\Contracts\View\View
+    public function info(Request $request, string $shortCode): \Illuminate\Contracts\View\View
     {
-        $link = $this->findLink($shortCode);
+        $link = $this->findLink($request, $shortCode);
 
-        abort_if(! $link || ! $link->has_public_page || $link->is_password_protected || $link->is_spam_detected, 404);
+        abort_if(! $link->has_public_page || $link->is_password_protected || $link->isBlocked(), 404);
         abort_unless($link->isAccessible(), 410);
 
         return view('redirect.info', [
@@ -86,15 +92,31 @@ class RedirectController extends Controller
     {
         $request->validate(['password' => ['required', 'string']]);
 
-        $link = $this->findLink($shortCode);
+        $link = $this->findLink($request, $shortCode);
 
-        if (! $link || ! $link->is_active || $link->is_expired) {
+        if ($link->isBlocked()) {
+            return $this->blockedPage();
+        }
+
+        if (! $link->is_active || $link->is_expired) {
             abort(404);
         }
 
+        $attempts = "link-password:{$link->id}:{$request->ip()}";
+
+        if (RateLimiter::tooManyAttempts($attempts, self::PASSWORD_ATTEMPTS)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($attempts) / 60);
+
+            return back()->withErrors(['password' => 'Too many wrong passwords. Try again in ' . $minutes . ' ' . Str::plural('minute', $minutes) . '.']);
+        }
+
         if (! Hash::check($request->input('password'), $link->password)) {
+            RateLimiter::hit($attempts, self::PASSWORD_WAIT_SECONDS);
+
             return back()->withErrors(['password' => 'Incorrect password. Please try again.']);
         }
+
+        RateLimiter::clear($attempts);
 
         // Store unlocked state in session for this link
         $request->session()->put("link_unlocked:{$link->id}", true);
@@ -108,13 +130,38 @@ class RedirectController extends Controller
     // Helpers
     // ─────────────────────────────────────────────────────────────────────────
 
-    private function findLink(string $shortCode): ?Link
+    private function findLink(Request $request, string $shortCode): Link
     {
-        return Cache::remember(
+        $link = Cache::remember(
             "link:short:{$shortCode}",
             self::CACHE_TTL,
             fn () => Link::with('domain')->where('short_code', $shortCode)->first()
         );
+
+        abort_if(! $link || ! $this->opensOnThisHost($request, $link), 404);
+
+        return $link;
+    }
+
+    /**
+     * A customer's domain opens only the links made for it, so nobody can pass off their link as
+     * that customer's. The site's own address opens every link. A removed domain still counts,
+     * because it can keep pointing here.
+     */
+    private function opensOnThisHost(Request $request, Link $link): bool
+    {
+        $domainId = Domain::withTrashed()
+            ->where('domain', $request->getHost())
+            ->where('is_verified', true)
+            ->value('id');
+
+        return $domainId === null || $domainId === $link->domain_id;
+    }
+
+    /** Never names the destination, so nobody can copy it from here. */
+    private function blockedPage(): Response
+    {
+        return response()->view('redirect.blocked', status: 410)->header('X-Robots-Tag', 'noindex');
     }
 
     /** schema.org description of the public page. It only repeats what the page shows. */

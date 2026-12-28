@@ -181,7 +181,11 @@ class LinkController extends Controller
         $link = $this->findLink($ulid, $request->user());
         $this->authorize('update', $link);
 
-        $this->updateLink->execute($link, $request->validated());
+        try {
+            $this->updateLink->execute($link, $request->validated());
+        } catch (\InvalidArgumentException $e) {
+            return back()->withInput($request->except('password'))->with('error', $e->getMessage());
+        }
 
         return redirect()->route('app.links.show', $link->ulid)
             ->with('success', 'Link updated successfully!');

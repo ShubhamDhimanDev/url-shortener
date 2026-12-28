@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SpamDetectionService;
 use App\Traits\HasUlid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -163,6 +164,13 @@ class Link extends Model
     public function hasCustomPreview(): bool
     {
         return $this->seo_title || $this->description || $this->og_image;
+    }
+
+    /** Marked as harmful by an admin, or pointing to a website on the blocklist. */
+    public function isBlocked(): bool
+    {
+        return $this->is_spam_detected
+            || app(SpamDetectionService::class)->isBlocklistedDestination($this->destination_url);
     }
 
     public function isAccessible(): bool

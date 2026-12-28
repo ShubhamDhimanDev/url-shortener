@@ -16,7 +16,9 @@
         <div class="min-w-0 flex-1 basis-64">
             <div class="flex flex-wrap items-center gap-2">
                 <h2 class="h-card !text-lg">{{ $link->title ?: $link->short_code }}</h2>
-                @if($link->is_expired)
+                @if($link->isBlocked())
+                    <x-app.badge tone="red" icon="block">Blocked</x-app.badge>
+                @elseif($link->is_expired)
                     <x-app.badge tone="red" icon="schedule">Expired</x-app.badge>
                 @elseif($link->is_active)
                     <x-app.badge tone="green" icon="check">Active</x-app.badge>
@@ -35,6 +37,12 @@
             <x-app.button :href="route('app.analytics.show', $link->ulid)" arrow>Analytics</x-app.button>
         </div>
     </section>
+
+    @if($link->isBlocked())
+        <x-app.card title="This link is blocked" icon="block">
+            <p class="text-sm">It was marked as harmful, so visitors see a warning page instead of your destination. If you think this is a mistake, <a class="link" href="{{ route('contact') }}">contact us</a>.</p>
+        </x-app.card>
+    @endif
 
     <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         <x-app.stat-card label="Clicks" :value="number_format($summary['total_clicks'])" icon="ads_click" />

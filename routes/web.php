@@ -21,6 +21,7 @@ use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsCo
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\ImpersonationController;
 use App\Http\Controllers\SuperAdmin\InvoiceController as SuperAdminInvoiceController;
+use App\Http\Controllers\SuperAdmin\LinkController as SuperAdminLinkController;
 use App\Http\Controllers\SuperAdmin\PlanController;
 use App\Http\Controllers\SuperAdmin\SettingsController as SuperAdminSettingsController;
 use App\Http\Controllers\SuperAdmin\SubscriptionController as SuperAdminSubscriptionController;
@@ -241,6 +242,13 @@ Route::prefix('super-admin')
             Route::put('/{team}',       [SuperAdminTeamController::class, 'update'])->name('update');
             Route::delete('/{team}',    [SuperAdminTeamController::class, 'destroy'])->name('destroy');
             Route::patch('/{id}/restore', [SuperAdminTeamController::class, 'restore'])->name('restore');
+        });
+
+        // Links: block harmful ones
+        Route::prefix('links')->name('links.')->group(function () {
+            Route::get('/',                     [SuperAdminLinkController::class, 'index'])->name('index');
+            Route::put('/blocklist',            [SuperAdminLinkController::class, 'updateBlocklist'])->name('blocklist');
+            Route::patch('/{link}/toggle-blocked', [SuperAdminLinkController::class, 'toggleBlocked'])->name('toggle-blocked');
         });
 
         // Plans
