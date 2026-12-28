@@ -1,4 +1,4 @@
-@if (session()->has('impersonator_id'))
+@if (session()->has('impersonator_id') && auth()->check())
     <div class="relative z-50 flex flex-wrap items-center justify-between gap-2 bg-amber-300 px-4 py-2 text-sm font-medium text-ink sm:px-6" role="status">
         <span>You are viewing the account of <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->email }}).</span>
         <form method="POST" action="{{ route('super-admin.impersonate.stop') }}">

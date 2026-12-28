@@ -41,7 +41,7 @@ class RegisterController extends Controller
         UserRegistered::dispatch($user);
 
         // Trigger email verification send
-        $user->sendEmailVerificationNotification();
+        $user->trySendVerificationEmail();
 
         Auth::login($user);
 

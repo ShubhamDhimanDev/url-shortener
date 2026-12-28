@@ -91,6 +91,7 @@ class UserController extends Controller
 
         if (! $user->hasRole('super_admin')) {
             $startFreePlan->execute($user);
+            $user->trySendVerificationEmail();
         }
 
         return redirect()
@@ -109,7 +110,13 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
+        $oldEmail = $user->email;
         $user->update($request->only('name', 'email', 'is_active', 'timezone', 'locale'));
+
+        // The observer marks a changed address as unverified.
+        if ($user->email !== $oldEmail) {
+            $user->trySendVerificationEmail();
+        }
 
         if ($request->filled('password')) {
             $user->update(['password' => Hash::make($request->password)]);

@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class VerificationController extends Controller
 {
-    public function notice(): View
+    public function notice(Request $request): View|RedirectResponse
     {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('app.dashboard');
+        }
+
         return view('auth.verify-email');
     }
 
@@ -32,7 +38,7 @@ class VerificationController extends Controller
             event(new Verified($request->user()));
         }
 
-        return redirect()->route('app.dashboard')->with('status', 'email-verified');
+        return redirect()->route('app.dashboard')->with('success', 'Your email address is verified.');
     }
 
     /**
@@ -45,8 +51,35 @@ class VerificationController extends Controller
             return redirect()->route('app.dashboard');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        return $this->sendLink($request->user());
+    }
 
-        return back()->with('status', 'verification-link-sent');
+    /**
+     * Correct a mistyped address before it is verified, and send the link there.
+     */
+    public function changeEmail(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('app.dashboard');
+        }
+
+        $data = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+        ]);
+
+        $user->update($data);
+
+        return $this->sendLink($user);
+    }
+
+    private function sendLink(User $user): RedirectResponse
+    {
+        $redirect = redirect()->route('verification.notice');
+
+        return $user->trySendVerificationEmail()
+            ? $redirect->with('status', "We sent a new link to {$user->email}.")
+            : $redirect->with('error', 'We could not send the email. Try again later, or write to ' . config('site.contact_email') . '.');
     }
 }

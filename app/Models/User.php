@@ -107,6 +107,22 @@ class User extends Authenticatable implements MustVerifyEmail
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
+    /**
+     * Send the verification email. A mail server problem is logged instead of breaking the page.
+     */
+    public function trySendVerificationEmail(): bool
+    {
+        try {
+            $this->sendEmailVerificationNotification();
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
     public function isImpersonating(): bool
     {
         return session()->has('impersonator_id');

@@ -107,6 +107,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', [VerificationController::class, 'resend'])
         ->middleware('throttle:1,1')
         ->name('verification.send');
+    Route::put('/email/verify', [VerificationController::class, 'changeEmail'])
+        ->middleware('throttle:5,60,verification-email')
+        ->name('verification.change-email');
 });
 
 /*
