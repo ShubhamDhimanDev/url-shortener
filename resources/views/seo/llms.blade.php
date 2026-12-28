@@ -24,7 +24,7 @@
 - An optional public page about a link, for search engines and AI assistants
 - Links to websites known for phishing, malware or scams are blocked
 - Link passwords, expiry dates, UTM tags, Meta Pixel and Google tag
-- Team workspaces with admin and member roles
+- Team workspaces with admin and member roles. Accounts start as individual ones and can be upgraded to a team
 
 Some of these depend on the plan.
 @if ($plans->isNotEmpty())

@@ -47,7 +47,7 @@ class InvitationController extends Controller
 
         $team = $acceptInvitation->execute($invitation, $request->user());
 
-        session(['active_team_id' => $team->id]);
+        $request->user()->switchWorkspace($team);
 
         return redirect()->route('app.teams.show', $team->ulid)
             ->with('success', "You are now in {$team->name}.");

@@ -77,7 +77,7 @@
         <div>
             <p class="eyebrow">Teams</p>
             <h2 class="h-section mt-2">Share the work with your team</h2>
-            <p class="mt-4 max-w-xl leading-relaxed">Create a team and its links, domains and analytics live in one shared workspace. Add people who already have an account as an admin or a member, and switch between your own links and the team's at any time.</p>
+            <p class="mt-4 max-w-xl leading-relaxed">Upgrade to a team at any time, and its links, domains and analytics live in one shared workspace. Invite people by email as an admin or a member, and switch between your own links and the team's.</p>
         </div>
         <div class="glass p-6">
             <h3 class="h-card">Some features depend on your plan</h3>

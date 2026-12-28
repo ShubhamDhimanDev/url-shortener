@@ -29,7 +29,7 @@
     ];
 
     $steps = [
-        ['person_add', 'Create an account', 'Sign up on your own or as a team, and confirm your email.'],
+        ['person_add', 'Create an account', 'Sign up with your name and email address, and confirm the address.'],
         ['add_link', 'Shorten a link', 'Paste the long URL, and pick a slug if you want one.'],
         ['insights', 'See the clicks', 'Share it, then open the link’s analytics page.'],
     ];
@@ -46,7 +46,7 @@
         ['q' => 'Can I choose the picture a link shows when I share it?', 'a' => 'Yes. Set a title, description and image on the link, and apps such as WhatsApp, Facebook, X and LinkedIn show them.', 'link' => ['See how to change a preview', route('guides.link-previews')]],
         ['q' => 'What do you record when someone clicks?', 'a' => 'The time, IP address, approximate location, device, browser, operating system and referring page.', 'link' => ['The privacy policy has the details', route('privacy')]],
         ['q' => 'Are bots counted?', 'a' => 'Clicks from bots we recognise are left out of your numbers. No bot filter catches everything.'],
-        ['q' => 'How do teams work?', 'a' => 'Create a team, add people who already have an account, and switch to the team to work on its links together.'],
+        ['q' => 'How do teams work?', 'a' => 'Sign up first, then upgrade to a team from your account. You can bring your links along, and invite people by email.'],
         ['q' => 'Is there an API?', 'a' => 'Not at the moment.'],
     ];
 @endphp

@@ -11,6 +11,7 @@ use App\Events\Subscriptions\SubscriptionCreated;
 use App\Events\Subscriptions\SubscriptionRenewed;
 use App\Events\Teams\MemberInvited;
 use App\Listeners\Auth\NotifyAdminNewUser;
+use App\Listeners\Auth\RestoreWorkspace;
 use App\Listeners\Auth\SendWelcomeNotification;
 use App\Listeners\Links\RecordLinkClick;
 use App\Listeners\Links\SendLinkCreatedNotification;
@@ -20,6 +21,7 @@ use App\Listeners\Subscriptions\SendCancellationEmail;
 use App\Listeners\Subscriptions\SendRenewalReceiptEmail;
 use App\Listeners\Subscriptions\SendWelcomeEmail;
 use App\Listeners\Teams\SendTeamInviteEmail;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
@@ -27,7 +29,7 @@ class EventServiceProvider extends ServiceProvider
     /**
      * The event-to-listener mappings for the application.
      *
-     * All listeners implement ShouldQueue and route to named queues:
+     * All listeners but RestoreWorkspace implement ShouldQueue and route to named queues:
      *   - notifications  → email / notification workers
      *   - analytics      → high-volume click recording workers
      *
@@ -70,6 +72,10 @@ class EventServiceProvider extends ServiceProvider
         UserRegistered::class => [
             SendWelcomeNotification::class,      // welcome email to new user
             NotifyAdminNewUser::class,           // alert all super_admins
+        ],
+
+        Login::class => [
+            RestoreWorkspace::class,             // back to the team they worked in last
         ],
     ];
 

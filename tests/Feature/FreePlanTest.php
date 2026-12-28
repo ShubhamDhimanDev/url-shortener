@@ -24,7 +24,7 @@ beforeEach(function () {
 function signUp(array $extra = []): User
 {
     test()->post('/register', $extra + [
-        'name' => 'Asha', 'email' => 'asha@example.com', 'account_type' => 'individual', 'terms' => '1',
+        'name' => 'Asha', 'email' => 'asha@example.com', 'terms' => '1',
         'password' => 'Str0ng-pass-word!', 'password_confirmation' => 'Str0ng-pass-word!',
     ])->assertSessionHasNoErrors()->assertRedirect('/app');
 
@@ -59,10 +59,10 @@ test('a new account is on the Free plan and stops at 20 links a month', function
     $this->post('/app/links', ['destination_url' => 'https://example.com'])->assertSessionHas('success');
 });
 
-test('a team made at sign-up or later has the Free limit too', function () {
-    $user = signUp(['account_type' => 'team', 'team_name' => 'Studio']);
+test('every new team has the Free limit too', function () {
+    $user = signUp();
 
-    expect($user->teams()->first()->monthlyLinkLimit())->toBe(20)
+    expect(app(CreateTeamAction::class)->execute($user, ['name' => 'Studio'])->monthlyLinkLimit())->toBe(20)
         ->and(app(CreateTeamAction::class)->execute($user, ['name' => 'Second'])->monthlyLinkLimit())->toBe(20);
 });
 

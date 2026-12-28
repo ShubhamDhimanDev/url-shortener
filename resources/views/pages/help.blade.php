@@ -86,8 +86,9 @@
 
             <section class="prose-glass mt-10" id="teams">
                 <h2>How to work with a team</h2>
-                <p>Open <strong>Teams</strong> to create a team, then switch to it. Links and domains you add while you are in the team belong to the team, and every member can see and change them.</p>
-                <p>To add someone, open the team's settings and enter their email address. They need an account with that address first, so ask them to sign up before you add them.</p>
+                <p>Every account starts as an individual one. To work with others, open <strong>Teams</strong> and choose <strong>Upgrade to a team</strong>. If you have links or domains, you can move them to the team in the same step.</p>
+                <p>Links and domains you add while you are in the team belong to the team, and every member can see and change them.</p>
+                <p>To add someone, open the team's settings and enter their email address. They get an email with a link to join. If they have no account yet, they create one with that address first.</p>
             </section>
 
             <section class="prose-glass mt-10" id="account">

@@ -51,19 +51,10 @@ test('ticking "keep me signed in" is accepted', function () {
     $this->assertAuthenticatedAs($user);
 });
 
-test('register keeps the chosen account type after an error', function () {
+test('register keeps what was typed after an error', function () {
     $this->from('/register')->followingRedirects()
-        ->post('/register', ['account_type' => 'team', 'name' => 'Sam'])
-        ->assertSee('A team name is required when registering a team account.')
-        ->assertSee("accountType: 'team'", false)
+        ->post('/register', ['name' => 'Sam'])
         ->assertSee('value="Sam"', false);
-});
-
-test('an account type that was tampered with never reaches the script', function () {
-    $this->from('/register')->followingRedirects()
-        ->post('/register', ['account_type' => "'+alert(1)+'"])
-        ->assertSee("accountType: 'individual'", false)
-        ->assertDontSee('alert(1)', false);
 });
 
 test('a protected link asks for its password', function () {
