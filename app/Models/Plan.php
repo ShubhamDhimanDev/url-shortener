@@ -61,6 +61,12 @@ class Plan extends Model
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
+    /** The plan that accounts are on when they have not chosen a paid one. */
+    public static function free(): ?self
+    {
+        return static::query()->active()->where('price_monthly', 0)->where('price_yearly', 0)->orderBy('sort_order')->first();
+    }
+
     public function isFree(): bool
     {
         return $this->price_monthly == 0 && $this->price_yearly == 0;

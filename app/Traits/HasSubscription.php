@@ -91,6 +91,25 @@ trait HasSubscription
     }
 
     /**
+     * How many links this entity may create per month, or null for no limit.
+     *
+     * After a cancellation the old plan counts until its paid period ends, then the Free
+     * plan does. An entity that never had a subscription predates plans and has no limit.
+     */
+    public function monthlyLinkLimit(): ?int
+    {
+        $plan = $this->activePlan();
+
+        if ($plan === null && $last = $this->subscriptions()->latest()->latest('id')->first()) {
+            $plan = $last->ends_at?->isFuture() ? $last->plan : Plan::free();
+        }
+
+        $limit = (int) $plan?->features()->where('feature_key', 'links_per_month')->value('feature_value');
+
+        return $limit > 0 ? $limit : null;
+    }
+
+    /**
      * Return a FeatureService instance scoped to this entity.
      * Use this when you need `can()`, `value()`, or `remaining()`.
      *

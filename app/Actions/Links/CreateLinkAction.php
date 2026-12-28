@@ -108,28 +108,17 @@ class CreateLinkAction
 
     private function checkQuota(User $user, ?Team $team): void
     {
-        // Determine the plan's monthly link limit
-        $entity = $team ?? $user;
+        $limit = ($team ?? $user)->monthlyLinkLimit();
 
-        $subscription = method_exists($entity, 'activeSubscription')
-            ? $entity->activeSubscription()
-            : null;
-
-        $limit = $subscription?->plan
-            ?->features()
-            ->where('feature_key', 'links_per_month')
-            ->value('feature_value');
-
-        // No limit set (null / 0 / '-1') means unlimited
-        if ($limit === null || (int) $limit <= 0) {
+        if ($limit === null) {
             return;
         }
 
         $used = $this->linkService->monthlyLinkCount($user, $team);
 
-        if ($used >= (int) $limit) {
+        if ($used >= $limit) {
             throw new \InvalidArgumentException(
-                "Monthly link quota of {$limit} has been reached. Please upgrade your plan."
+                "You have used all {$limit} links for this month. Upgrade your plan to create more."
             );
         }
     }

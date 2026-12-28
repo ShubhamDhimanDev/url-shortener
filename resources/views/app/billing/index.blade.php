@@ -20,7 +20,7 @@
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
-                @if($subscription && $subscription->isActive())
+                @if($subscription?->isActive() && ! $activePlan?->isFree())
                     <form method="POST" action="{{ route('app.billing.cancel') }}"
                           onsubmit="return confirm({{ Js::from("Cancel your subscription? You'll keep access until the billing period ends.") }})">
                         @csrf

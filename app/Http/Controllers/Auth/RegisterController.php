@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Subscriptions\StartFreePlanAction;
 use App\Actions\Teams\CreateTeamAction;
 use App\Events\Auth\UserRegistered;
 use App\Http\Controllers\Controller;
@@ -18,7 +19,7 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    public function register(RegisterRequest $request, CreateTeamAction $createTeam): RedirectResponse
+    public function register(RegisterRequest $request, CreateTeamAction $createTeam, StartFreePlanAction $startFreePlan): RedirectResponse
     {
         $user = User::create([
             'name'      => $request->name,
@@ -26,6 +27,8 @@ class RegisterController extends Controller
             'password'  => $request->password,    // cast handles hashing
             'is_active' => true,
         ]);
+
+        $startFreePlan->execute($user);
 
         if ($request->account_type === 'team') {
             // CreateTeamAction creates the Team, TeamMember(owner), and assigns team_owner role

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\SuperAdmin;
 
+use App\Actions\Subscriptions\StartFreePlanAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SuperAdmin\StoreUserRequest;
 use App\Http\Requests\SuperAdmin\UpdateUserRequest;
@@ -75,7 +76,7 @@ class UserController extends Controller
         return view('super-admin.users.create', compact('plans', 'roles'));
     }
 
-    public function store(StoreUserRequest $request): RedirectResponse
+    public function store(StoreUserRequest $request, StartFreePlanAction $startFreePlan): RedirectResponse
     {
         $user = User::create([
             'name'     => $request->name,
@@ -86,6 +87,10 @@ class UserController extends Controller
 
         if ($request->filled('role')) {
             $user->syncRoles([$request->role]);
+        }
+
+        if (! $user->hasRole('super_admin')) {
+            $startFreePlan->execute($user);
         }
 
         return redirect()

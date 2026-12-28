@@ -121,7 +121,12 @@ class LinkController extends Controller
         $user = $request->user();
         $team = $this->resolveActiveTeam($user);
 
-        $link = $this->createLink->execute($user, $team, $request->validated());
+        try {
+            $link = $this->createLink->execute($user, $team, $request->validated());
+        } catch (\InvalidArgumentException $e) {
+            // The plan's limit is used up, or the link points somewhere that is not allowed.
+            return back()->withInput($request->except('password'))->with('error', $e->getMessage());
+        }
 
         return redirect()->route('app.links.show', $link->ulid)
             ->with('success', 'Link created successfully!');
