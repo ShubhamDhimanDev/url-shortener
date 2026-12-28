@@ -43,7 +43,7 @@
 <div class="shell">
 
     {{-- ── Hero ── --}}
-    <section class="panel grid grid-cols-[minmax(0,1fr)] items-center gap-8 overflow-hidden lg:grid-cols-[1.05fr_1fr] lg:py-6">
+    <section class="panel grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:py-6">
         <div>
             <p class="eyebrow">Link shortener</p>
             <h1 class="h-display mt-3">Short links <span class="text-gradient block pb-1">you can measure.</span></h1>
@@ -273,8 +273,8 @@
     </section>
 
     {{-- ── Closing ── --}}
-    <section class="panel overflow-hidden lg:py-14">
-        <img src="{{ Vite::asset('resources/images/swirl.webp') }}" alt="" width="700" height="700" loading="lazy" class="pointer-events-none absolute -right-20 -bottom-32 hidden size-80 sm:block md:-right-6 md:-bottom-16 lg:size-96" />
+    <section class="panel lg:py-20">
+        <img src="{{ Vite::asset('resources/images/swirl.webp') }}" alt="" width="700" height="700" loading="lazy" class="pointer-events-none absolute right-0 bottom-0 hidden size-80 sm:block md:right-0 md:bottom-0 lg:size-96" />
         <div class="relative max-w-[30rem]">
             <p class="eyebrow">Get started</p>
             <h2 class="h-page mt-2">Shorten your first link</h2>

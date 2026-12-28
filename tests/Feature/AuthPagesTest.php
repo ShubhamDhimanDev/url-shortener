@@ -83,6 +83,13 @@ test('a protected link asks for its password', function () {
         ->assertRedirect('https://example.com/page');
 });
 
+test('a short link redirects temporarily, so browsers do not remember it', function () {
+    Queue::fake();
+    makeLink();
+
+    $this->get('/abc123')->assertStatus(302)->assertRedirect('https://example.com/page');
+});
+
 test('the other error pages render', function (int $status, string $heading) {
     Route::get('/test/error', fn () => abort($status));
 
