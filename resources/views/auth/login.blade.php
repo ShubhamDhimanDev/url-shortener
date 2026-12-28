@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Sign in')
+@section('description', 'Sign in to ' . config('app.name') . ' to manage your short links and see their clicks.')
+@section('canonical', \App\Support\PublicPages::url('login'))
 
 @section('content')
     <h1 class="h-section">Sign in</h1>

@@ -18,7 +18,7 @@ class PublicPlans
     public const PAYMENT_NOTE = 'Online payment is not open yet. You will not be asked for a card, and nothing is charged.';
 
     /**
-     * @return Collection<int, array{name: string, slug: string, description: ?string, price: string, is_free: bool, trial_days: int, features: list<string>}>
+     * @return Collection<int, array{name: string, slug: string, description: ?string, price: string, amount: float, currency: string, is_free: bool, trial_days: int, features: list<string>}>
      */
     public static function all(): Collection
     {
@@ -33,6 +33,8 @@ class PublicPlans
                 'slug'        => $plan->slug,
                 'description' => $plan->description,
                 'price'       => self::price($plan),
+                'amount'      => (float) $plan->price_monthly,
+                'currency'    => $plan->currency,
                 'is_free'     => $plan->isFree(),
                 'trial_days'  => (int) $plan->trial_days,
                 'features'    => self::features($plan),

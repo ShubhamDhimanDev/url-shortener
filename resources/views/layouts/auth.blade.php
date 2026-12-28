@@ -1,9 +1,19 @@
-{{-- Sign-in pages, and the page that asks for a link's password. Sections: title, content, footer. --}}
+{{-- Sign-in pages, and the page that asks for a link's password. Sections: title, content, footer.
+    Search engines only list the pages that set the "canonical" section. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <x-public.head />
-    <title>@yield('title', 'Sign in') | {{ config('app.name') }}</title>
+    @php
+        // Sections are escaped already, so the component must not escape them again.
+        $section   = fn (string $name) => $__env->hasSection($name) ? new \Illuminate\Support\HtmlString(trim($__env->yieldContent($name))) : null;
+        $canonical = $section('canonical');
+    @endphp
+    <x-seo.meta
+        :title="$section('title') ?? 'Sign in'"
+        :description="$section('description')"
+        :url="$canonical"
+        :robots="$canonical ? null : 'noindex'" />
     @stack('styles')
 </head>
 <body>

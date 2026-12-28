@@ -16,6 +16,7 @@ use App\Http\Controllers\App\TeamController as AppTeamController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\RedirectController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SuperAdmin\AnalyticsController as SuperAdminAnalyticsController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\ImpersonationController;
@@ -39,6 +40,10 @@ Route::view('/about',    'pages.about')->name('about');
 Route::get('/pricing',   [PageController::class, 'pricing'])->name('pricing');
 Route::get('/contact',   [PageController::class, 'contact'])->name('contact');
 Route::post('/contact',  [PageController::class, 'sendContact'])->middleware('throttle:5,1')->name('contact.send');
+
+Route::get('/robots.txt',  [SeoController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/llms.txt',    [SeoController::class, 'llms'])->name('llms');
 
 /*
 |--------------------------------------------------------------------------

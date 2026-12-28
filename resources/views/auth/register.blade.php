@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
-@section('title', 'Create account')
+@section('title', 'Create a free account')
+@section('description', 'Create a free ' . config('app.name') . ' account to shorten links, pick your own slugs and see the clicks. No card needed.')
+@section('canonical', \App\Support\PublicPages::url('register'))
 
 @php($accountType = old('account_type') === 'team' ? 'team' : 'individual')
 

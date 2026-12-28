@@ -2,7 +2,7 @@
 
 @php $email = config('site.contact_email'); @endphp
 
-@section('title', 'Contact')
+@section('title', 'Contact us or report a link')
 @section('description', 'Ask a question, get help with your account, or report a harmful short link.')
 
 @section('content')

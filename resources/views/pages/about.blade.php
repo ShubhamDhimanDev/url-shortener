@@ -2,8 +2,8 @@
 
 @php $operator = config('site.operator'); @endphp
 
-@section('title', 'About')
-@section('description', 'What ' . config('app.name') . ' does and who runs it.')
+@section('title', 'About us')
+@section('description', config('app.name') . ' is a URL shortener with click analytics, run by ' . $operator['name'] . ', an individual developer based in ' . $operator['country'] . '.')
 
 @section('content')
 <div class="shell">

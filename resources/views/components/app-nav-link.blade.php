@@ -6,7 +6,7 @@
        'bg-white font-semibold text-ink shadow-[0_4px_16px_rgba(99,102,180,0.14)]' => $active,
        'font-medium text-muted hover:bg-white/60 hover:text-ink' => ! $active,
    ])>
-    <span @class(['material-symbols-outlined !text-[20px] shrink-0', 'text-accent' => $active]) aria-hidden="true">{{ $icon }}</span>
+    <x-ui.icon :name="$icon" @class(['!text-[20px] shrink-0', 'text-accent' => $active]) />
     <span>{{ $slot }}</span>
     @if($active)<span class="ml-auto size-1.5 rounded-full bg-accent-soft" aria-hidden="true"></span>@endif
 </a>
